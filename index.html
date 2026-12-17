@@ -127,6 +127,10 @@ const MODELS = {
 let asr = null, loadedKey = "";
 const say = (type, data = {}) => self.postMessage({ type, ...data });
 
+async function gpuOk() {
+  try { return !!(self.navigator.gpu && await self.navigator.gpu.requestAdapter()); } catch { return false; }
+}
+
 async function load(model, device) {
   const key = model + "|" + device;
   if (asr && loadedKey === key) return;
@@ -141,8 +145,9 @@ async function load(model, device) {
     }
   };
   let lastErr;
+  if (model === "turbo" && !(await gpuOk())) throw new Error("Model turbo traži WebGPU, a ovaj računar ga nema. Odaberi small ili base.");
   for (const id of MODELS[model]) {
-    for (const dev of device === "webgpu" ? ["webgpu", "wasm"] : ["wasm"]) {
+    for (const dev of (device === "webgpu" && await gpuOk()) ? ["webgpu", "wasm"] : ["wasm"]) {
       try {
         const dtype = dev === "webgpu"
           ? { encoder_model: "fp32", decoder_model_merged: "q4" }
@@ -394,9 +399,15 @@ try {
 } catch {}
 function save() { try { const s = {}; SAVE.forEach(k => s[k] = $(k).value); CHK.forEach(k => s[k] = $(k).checked); localStorage.setItem("fara", JSON.stringify(s)); } catch {} }
 
-const hasGpu = !!navigator.gpu;
-$("devhint").textContent = hasGpu ? "WebGPU je dostupan (brže)." : "Bez WebGPU-a (sporije, ali radi).";
-if (!hasGpu) $("model").querySelector('[value=turbo]').disabled = true;
+let hasGpu = false;
+$("model").querySelector('[value=turbo]').disabled = true;
+$("devhint").textContent = "Provjeravam grafičku karticu…";
+(async () => {
+  try { hasGpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch { hasGpu = false; }
+  $("devhint").textContent = hasGpu ? "WebGPU je dostupan (brže)." : "Radi na procesoru (sporije, ali radi).";
+  $("model").querySelector('[value=turbo]').disabled = !hasGpu;
+  if (!hasGpu && $("model").value === "turbo") $("model").value = "small";
+})();
 
 function status(t, err = false) { $("status").textContent = t; $("status").className = err ? "err" : ""; }
 const mb = b => (b / 1048576).toFixed(0);
