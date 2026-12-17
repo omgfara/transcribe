@@ -81,6 +81,8 @@
   .seg.active{background:var(--accent);color:#000}.seg.active .n,.seg.active .tm{color:#222}
   .seg .n,.seg .tm{color:var(--muted);font-size:12px;white-space:nowrap;font-family:ui-monospace,Consolas,monospace}
   .seg input{width:100%;font:inherit;background:#000;color:#fff;border:1px solid var(--accent);border-radius:6px;padding:3px 6px}
+  .seg .tx .w{border-radius:4px;padding:0 1px;cursor:pointer}.seg .tx .w:hover{background:rgba(255,255,255,.18)}
+  .seg .tx .w.sel{outline:2px solid var(--accent);background:rgba(255,255,255,.12)}.seg.active .tx .w.sel{outline-color:#000;background:rgba(0,0,0,.18)}
   dialog{background:#111;color:var(--fg);border:1px solid var(--border);border-radius:14px;padding:20px;width:min(420px,92vw)}
   dialog::backdrop{background:rgba(0,0,0,.75)}
   dialog input{margin-bottom:12px}dialog .row{justify-content:flex-end;margin-top:4px}
@@ -153,7 +155,7 @@
     <div class="row tools">
       <button id="undo" disabled>↶ Poništi</button><button id="redo" disabled>↷ Ponovi</button>
       <button id="fix">Ispravi riječ…</button><button id="reset" disabled>Vrati automatski</button>
-      <span class="hint">Klik na titl = slušaj · dvoklik = uredi</span>
+      <span class="hint">Klikni riječ = označi i slušaj · dvoklik = uredi titl · riječ možeš označiti i u običnom tekstu</span>
     </div>
     <div class="cols">
       <div>
@@ -170,11 +172,12 @@
   </div>
 
   <dialog id="dlg"><form id="fixForm">
-    <h2>Ispravi riječ u cijelom tekstu</h2>
-    <label for="fw">Pogrešno napisano</label><input id="fw" placeholder="npr. tik tok" autocomplete="off" style="width:100%;background:var(--input);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit">
-    <label for="fr">Ispravno</label><input id="fr" placeholder="npr. TikTok" autocomplete="off" style="width:100%;background:var(--input);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit">
-    <p class="hint">Ispravka se primjenjuje svuda i pamti u rječniku za sljedeće transkripcije.</p>
-    <div class="row"><button type="button" id="dlgCancel">Odustani</button><button class="primary" style="padding:8px 18px;font-size:15px">Ispravi svugdje</button></div>
+    <h2>Ispravi riječ</h2>
+    <p style="margin:0 0 12px">Označeno: <b id="fwShow"></b></p>
+    <label for="fr">Napiši kako treba biti</label>
+    <input id="fr" autocomplete="off" style="width:100%;background:var(--input);color:var(--fg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font:inherit">
+    <p class="hint">Ispravka vrijedi samo za ovaj fajl, a svaka pojava te riječi se mijenja.</p>
+    <div class="row"><button type="button" id="dlgCancel">Odustani</button><button class="primary" style="padding:8px 18px;font-size:15px">Ispravi</button></div>
   </form></dialog>
 </main>
 
@@ -510,7 +513,7 @@ $("file").onchange = e => { const f = e.target.files[0]; if (f) pick(f); e.targe
 
 async function pick(f) {
   if (busy) return;
-  fileName = f.name.replace(/\.[^.]+$/, "") || "titlovi";
+  fileName = f.name.replace(/\.[^.]+$/, "") || "titlovi"; fileRules = ""; selWord = "";
   $("dropTitle").textContent = f.name;
   $("dropSub").textContent = `${mb(f.size)} MB · čitam zvuk…`;
   $("go").disabled = true; words = null; $("result").hidden = true; $("dlMain").hidden = true;
@@ -544,7 +547,7 @@ worker.onmessage = ev => {
   else if (m.type === "progress") { $("bar").hidden = false; $("bar").value = m.value; eta = m.eta || 0; status(`${m.text} ${Math.round(m.value * 100)}%` + (eta > 1 ? ` · još oko ${Math.ceil(eta / 60) > 1 ? Math.ceil(eta / 60) + " min" : Math.ceil(eta) + " s"}` : "")); }
   else if (m.type === "done") {
     busy = false; stopTimer(); $("go").disabled = false; $("bar").hidden = true;
-    words = m.words; edited = false; undoSt = []; redoSt = [];
+    words = m.words; edited = false; undoSt = []; redoSt = []; fileRules = ""; selWord = "";
     if (!words.length) { status("Nije prepoznat govor u ovom fajlu.", true); return; }
     status(m.wordLevel ? "Gotovo." : "Gotovo (ovaj model nema vrijeme po riječima, pa je vrijeme procijenjeno).");
     render();
@@ -574,17 +577,24 @@ function opts() {
     breakSentence: $("sent").checked, pauseBreak: 0.6, minDuration: 0.4, dedupe: $("dedupe").checked,
     stripPunct: $("punct").checked, upper: $("upper").checked, weak: $("weak").value, dictionary: $("dict").value };
 }
-let segs = [], edited = false, undoSt = [], redoSt = [], stopAt = null, raf = 0, activeIdx = -1;
+let fileRules = "", selWord = "", segs = [], edited = false, undoSt = [], redoSt = [], stopAt = null, raf = 0, activeIdx = -1;
 const clone = a => a.map(s => [s[0], s[1], s[2]]);
-const snap = () => ({ segs: clone(segs), edited });
+const snap = () => ({ segs: clone(segs), edited, rules: fileRules });
+const dictAll = () => $("dict").value + "\n" + fileRules;
+const core = t => t.replace(/^[^\p{L}\p{N}_]+|[^\p{L}\p{N}_]+$/gu, "");
+function setSel(w) {
+  selWord = w; $("fix").textContent = w ? `Ispravi „${w}“…` : "Ispravi riječ…";
+  document.querySelectorAll("#list .w.sel").forEach(x => x.classList.remove("sel"));
+  if (w) document.querySelectorAll("#list .w").forEach(x => { if (core(x.textContent).toLowerCase() === w.toLowerCase()) x.classList.add("sel"); });
+}
 const clock = t => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
 const ts = t => { const f = x => String(x).padStart(2, "0"), ms = Math.round(t * 1000); return `${f(Math.floor(ms / 60000))}:${f(Math.floor(ms / 1000) % 60)}.${String(ms % 1000).padStart(3, "0")}`; };
 
 function pushUndo() { undoSt.push(snap()); if (undoSt.length > 60) undoSt.shift(); redoSt = []; }
-function undo() { if (!undoSt.length) return status("Nema šta da se poništi."); redoSt.push(snap()); const s = undoSt.pop(); segs = clone(s.segs); edited = s.edited; refresh(); status("Poništeno."); }
-function redo() { if (!redoSt.length) return status("Nema šta da se ponovi."); undoSt.push(snap()); const s = redoSt.pop(); segs = clone(s.segs); edited = s.edited; refresh(); status("Ponovljeno."); }
-function build() { segs = C.buildSegments(words, opts()); edited = false; }
-function plainText() { return edited ? C.plainFromWords(segs) : C.plainFromWords(C.applyRules(words, C.parseRules($("dict").value))); }
+function undo() { if (!undoSt.length) return status("Nema šta da se poništi."); redoSt.push(snap()); const s = undoSt.pop(); segs = clone(s.segs); edited = s.edited; fileRules = s.rules; refresh(); status("Poništeno."); }
+function redo() { if (!redoSt.length) return status("Nema šta da se ponovi."); undoSt.push(snap()); const s = redoSt.pop(); segs = clone(s.segs); edited = s.edited; fileRules = s.rules; refresh(); status("Ponovljeno."); }
+function build() { segs = C.buildSegments(words, { ...opts(), dictionary: dictAll() }); edited = false; }
+function plainText() { return edited ? C.plainFromWords(segs) : C.plainFromWords(C.applyRules(words, C.parseRules(dictAll()))); }
 
 function render() {
   if (!words) return;
@@ -597,10 +607,15 @@ function refresh() {
   list.textContent = "";
   segs.forEach((s, i) => {
     const r = document.createElement("div"); r.className = "seg"; r.dataset.i = i;
-    for (const [c, t] of [["n", i + 1], ["tm", ts(s[0]) + " → " + ts(s[1])], ["tx", s[2]]]) { const d = document.createElement("span"); d.className = c; d.textContent = t; r.appendChild(d); }
+    for (const [c, t] of [["n", i + 1], ["tm", ts(s[0]) + " → " + ts(s[1])], ["tx", s[2]]]) {
+      const d = document.createElement("span"); d.className = c;
+      if (c === "tx") t.split(" ").forEach((w, k) => { if (k) d.appendChild(document.createTextNode(" ")); const x = document.createElement("span"); x.className = "w"; x.textContent = w; d.appendChild(x); });
+      else d.textContent = t;
+      r.appendChild(d);
+    }
     list.appendChild(r);
   });
-  list.scrollTop = keep; activeIdx = -1;
+  list.scrollTop = keep; activeIdx = -1; setSel(selWord);
   $("srt").value = C.toSrt(segs);
   $("plain").value = plainText();
   const n = segs.reduce((a, s) => a + s[2].split(" ").length, 0);
@@ -642,7 +657,16 @@ $("seek").oninput = () => { stopAt = null; au.currentTime = +$("seek").value; up
 function playSeg(i) { const s = segs[i]; if (!s) return; stopAt = s[1]; au.currentTime = s[0] + 0.001; au.play().catch(() => {}); updateScreen(s[0] + 0.001); }
 
 // --- klik = slušaj, dvoklik = uredi ---
-$("list").addEventListener("click", e => { const r = e.target.closest(".seg"); if (r && !e.target.closest("input")) playSeg(+r.dataset.i); });
+$("list").addEventListener("click", e => {
+  const r = e.target.closest(".seg"); if (!r || e.target.closest("input")) return;
+  const w = e.target.closest(".w"); if (w) setSel(core(w.textContent));
+  playSeg(+r.dataset.i);
+});
+function fromPlain() {
+  const t = $("plain"), s = t.value.slice(t.selectionStart, t.selectionEnd).trim();
+  if (s && s.split(/\s+/).length <= 4) setSel(core(s));
+}
+["mouseup", "keyup"].forEach(ev => $("plain").addEventListener(ev, fromPlain));
 $("list").addEventListener("dblclick", e => {
   const r = e.target.closest(".seg"); if (!r || e.target.closest("input")) return;
   au.pause(); stopAt = null;
@@ -667,26 +691,25 @@ addEventListener("keydown", e => {
   const k = e.key.toLowerCase();
   if (k === "z" && !e.shiftKey) { e.preventDefault(); undo(); } else if (k === "y" || (k === "z" && e.shiftKey)) { e.preventDefault(); redo(); }
 });
-$("fix").onclick = () => { $("fw").value = ""; $("fr").value = ""; $("dlg").showModal(); $("fw").focus(); };
+$("fix").onclick = () => {
+  if (!selWord) return status("Prvo klikni na riječ koju želiš ispraviti (u listi titlova ili je označi u običnom tekstu).");
+  $("fwShow").textContent = selWord; $("fr").value = selWord; $("dlg").showModal(); $("fr").focus(); $("fr").select();
+};
 $("dlgCancel").onclick = () => $("dlg").close();
 $("fixForm").onsubmit = e => {
   e.preventDefault();
-  const w = $("fw").value.trim(), r = $("fr").value.trim();
-  if (!w || !r) return;
+  const w = selWord, r = $("fr").value.replace(/\s+/g, " ").trim();
   $("dlg").close();
-  const cur = $("dict").value.replace(/\s+$/, "");
-  $("dict").value = (cur ? cur + "\n" : "") + `${w} = ${r}`;
+  if (!w || !r || r === w) return;
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const re = new RegExp("(?<![\\p{L}\\p{N}_])" + w.split(/\s+/).map(esc).join("\\s+") + "(?![\\p{L}\\p{N}_])", "giu");
+  pushUndo();
   let n = 0;
-  if (edited && segs.some(s => s[2].search(re) >= 0)) {
-    pushUndo();
-    segs.forEach(s => { s[2] = s[2].replace(re, () => { n++; return r; }); });
-  }
-  save();
-  if (!edited) { build(); undoSt = []; redoSt = []; }
-  refresh();
-  status(`„${w}“ će se ubuduće pisati kao „${r}“.` + (n ? ` Ispravljeno u uređenim titlovima: ${n}.` : ""));
+  fileRules += (fileRules ? "\n" : "") + `${w} = ${r}`;      // samo za ovaj fajl, ne ulazi u trajni rječnik
+  if (edited) segs.forEach(s => { s[2] = s[2].replace(re, () => { n++; return r; }); });
+  else { build(); n = segs.reduce((a, s) => a + (s[2].match(re) || []).length, 0); }
+  selWord = ""; refresh();
+  status(`„${w}“ je ispravljeno u „${r}“ u ovom fajlu.`);
 };
 
 let t; const later = () => { save(); clearTimeout(t); t = setTimeout(render, 300); };
