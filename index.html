@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fara Transcribe</title>
 <style>
-  :root{--h:#ffb3b3;--bg:#000;--card:rgba(12,12,12,.62);--card2:#171717;--input:#000;--fg:#fff;--muted:#9b9b9b;--border:#2c2c2c;--accent:#ff6b6b;--accent2:#ff8a8a;--bad:#ff8a8a;--good:#ff6b6b;color-scheme:dark}
+  :root{--h:#ffb3b3;--bg:#000;--card:rgba(12,12,12,.62);--card2:#171717;--input:#000;--fg:#fff;--muted:#9b9b9b;--border:#2c2c2c;--accent:#ff6b6b;--accent2:#ff8a8a;--bad:#ff8a8a;--good:#ff6b6b;--on:#1a0000;--bar:#fff;--dlg:#111;--ring:#000;color-scheme:dark}
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
   main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
   header{display:flex;align-items:center;gap:14px;margin-bottom:20px}
   .logo{width:44px;height:44px;border-radius:12px;background:var(--accent);display:grid;place-items:center}
-  .logo i{display:block;height:4px;border-radius:2px;background:#fff;margin:3px 0}
+  .logo i{display:block;height:4px;border-radius:2px;background:var(--bar);margin:3px 0}
   h1{font-size:22px;margin:0}
   header p{margin:0;color:var(--muted);font-size:13px}
   .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px}
@@ -27,10 +27,9 @@
   button{font:inherit;cursor:pointer;border:1px solid var(--border);background:var(--card2);color:var(--fg);border-radius:9px;padding:8px 14px}
   button:hover:not(:disabled){border-color:var(--accent)}
   button:disabled{opacity:.5;cursor:default}
-  button.primary{background:var(--accent);border-color:var(--accent);color:#1a0000;font-weight:700;padding:11px 22px;font-size:16px}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--on);font-weight:700;padding:11px 22px;font-size:16px}
   button.primary:hover:not(:disabled){background:var(--accent2)}
   .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-  progress{width:100%;height:8px;accent-color:var(--accent)}
   input[type=checkbox]{accent-color:var(--accent)}
   #status.err{font-weight:600;color:var(--bad)}
   #status.err::before{content:"⚠ "}
@@ -52,8 +51,8 @@
   .drop:hover{border-color:var(--accent)}
   h2,.checks label:hover{color:var(--h)}
   button:hover:not(:disabled){border-color:var(--accent)}
-  ::selection{background:var(--accent);color:#000}
-  .logo{box-shadow:0 0 0 2px #000,0 0 0 4px var(--accent)}
+  ::selection{background:var(--accent);color:var(--on)}
+  .logo{box-shadow:0 0 0 2px var(--ring),0 0 0 4px var(--accent)}
 
   .lights{position:fixed;top:0;left:0;right:0;height:30px;z-index:6;display:flex;justify-content:space-between;pointer-events:none;overflow:hidden;padding:0 6px}
   .lights::before{content:"";position:absolute;left:0;right:0;top:3px;height:2px;background:#3a3a3a}
@@ -61,13 +60,35 @@
   .lights i:nth-child(even){margin-top:9px}
   .lights i.r{background:#ff4d4d;--g:#ff4d4d}.lights i.w{background:#fff;--g:#fff}
   @keyframes twinkle{0%,100%{opacity:1;box-shadow:0 0 10px 3px var(--g)}50%{opacity:.3;box-shadow:0 0 2px 0 var(--g)}}
-  body.plain{--accent:#fff;--accent2:#d6d6d6;--bad:#fff;--good:#fff;--h:#fff}
-  body.plain .snow,body.plain .lights,body.plain .hat{display:none}
-  body.plain header{padding-top:10px}
-  body.plain .logo{box-shadow:none}body.plain .logo i{background:#000}
+  body:not([data-theme=xmas]) .snow,body:not([data-theme=xmas]) .lights,body:not([data-theme=xmas]) .hat{display:none}
+  body:not([data-theme=xmas]) header{padding-top:10px}
+  body[data-theme=plain]{--accent:#fff;--accent2:#d6d6d6;--bad:#fff;--good:#fff;--h:#fff;--on:#000;--bar:#000}
+  body[data-theme=plain] .logo{box-shadow:none}
+  body[data-theme=neon]{--bg:#07040f;--card:rgba(18,9,38,.72);--card2:#1c1136;--input:#05030b;--fg:#f4eaff;--muted:#a99bd0;--border:#3b2c68;--accent:#00f0ff;--accent2:#ff2bd6;--bad:#ff5c8a;--good:#00f0ff;--h:#ff7be9;--on:#00131a;--bar:#07040f;--dlg:#150c2c;--ring:#07040f}
+  body[data-theme=neon] h1{text-shadow:0 0 14px color-mix(in srgb,var(--accent) 70%,transparent)}
+  body[data-theme=neon] button.primary{box-shadow:0 0 18px color-mix(in srgb,var(--accent) 60%,transparent)}
+  body[data-theme=neon] .logo{background:linear-gradient(135deg,#00f0ff,#ff2bd6);box-shadow:0 0 18px #ff2bd6aa}
+  body[data-theme=neon] .card{box-shadow:0 0 0 1px #3b2c68,0 0 30px #7a2cff22}
+  body[data-theme=paper]{--bg:#f4efe6;--card:#fffdf8;--card2:#efe8da;--input:#fbf8f1;--fg:#1f1b16;--muted:#6f665a;--border:#d9cfbd;--accent:#c2410c;--accent2:#9a3412;--bad:#b91c1c;--good:#15803d;--h:#9a3412;--on:#fff;--bar:#fff;--dlg:#fffdf8;--ring:#f4efe6;color-scheme:light}
+  body[data-theme=paper] .card{box-shadow:0 1px 2px #0001,0 8px 24px #4a3a1a12}
+  body[data-theme=paper] .drop{background:var(--input)}
+  .themes{margin-left:auto;align-self:flex-start;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;background:var(--input);border:1px solid var(--border);border-radius:11px;padding:3px}
+  .themes button{border:0;background:transparent;padding:5px 11px;font-size:13px;border-radius:8px;color:var(--muted)}
+  .themes button.on{background:var(--accent);color:var(--on);font-weight:700}
+  .themes button:hover:not(.on){color:var(--fg)}
+  .prog{margin-top:14px}
+  .flakes{display:flex;gap:6px;align-items:center}
+  .fl{position:relative;width:26px;height:26px;flex:none;color:var(--muted)}
+  .fl svg{width:26px;height:26px;display:block}
+  .fl .dim{opacity:.35}
+  .fl .fill{position:absolute;left:0;top:0;height:100%;width:0;overflow:hidden;color:var(--accent);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 70%,transparent))}
+  .fl .fill svg{width:26px;color:inherit}
+  .fl.cur{animation:spin 2.4s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .pct{margin-left:10px;font-weight:700;font-size:14px;min-width:40px;color:var(--accent)}
   .top{margin-left:auto;align-self:flex-start;font-size:13px;padding:6px 12px}
   .drop{transition:transform .15s,box-shadow .15s,border-color .15s,background .15s}
-  .drop.over{transform:scale(1.035);border-color:var(--accent);border-style:solid;background:var(--card2);box-shadow:0 0 0 3px var(--accent),0 0 46px rgba(255,255,255,.18);color:var(--fg)}
+  .drop.over{transform:scale(1.035);border-color:var(--accent);border-style:solid;background:var(--card2);box-shadow:0 0 0 3px var(--accent),0 0 46px color-mix(in srgb,var(--accent) 35%,transparent);color:var(--fg)}
   .between{justify-content:space-between;margin-bottom:12px}
   .tools{margin-bottom:14px}.tools .hint{margin:0 0 0 6px}
   .tools button{padding:6px 12px;font-size:14px}
@@ -78,15 +99,56 @@
   .list{position:relative;max-height:300px;overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--input)}
   .seg{display:grid;grid-template-columns:30px 200px 1fr;gap:8px;padding:6px 10px;border-bottom:1px solid var(--border);cursor:pointer;font-size:14px;align-items:center}
   .seg:last-child{border-bottom:0}.seg:hover{background:var(--card2)}
-  .seg.active{background:var(--accent);color:#000}.seg.active .n,.seg.active .tm{color:#222}
+  .seg.active{background:var(--accent);color:var(--on)}.seg.active .n,.seg.active .tm{color:var(--on);opacity:.75}
   .seg .n,.seg .tm{color:var(--muted);font-size:12px;white-space:nowrap;font-family:ui-monospace,Consolas,monospace}
-  .seg input{width:100%;font:inherit;background:#000;color:#fff;border:1px solid var(--accent);border-radius:6px;padding:3px 6px}
-  .seg .tx .w{border-radius:4px;padding:0 1px;cursor:pointer}.seg .tx .w:hover{background:rgba(255,255,255,.18)}
-  .seg .tx .w.sel{outline:2px solid var(--accent);background:rgba(255,255,255,.12)}.seg.active .tx .w.sel{outline-color:#000;background:rgba(0,0,0,.18)}
-  dialog{background:#111;color:var(--fg);border:1px solid var(--border);border-radius:14px;padding:20px;width:min(420px,92vw)}
+  .seg input{width:100%;font:inherit;background:var(--input);color:var(--fg);border:1px solid var(--accent);border-radius:6px;padding:3px 6px}
+  .seg .tx .w{border-radius:4px;padding:0 1px;cursor:pointer}.seg .tx .w:hover{background:color-mix(in srgb,var(--fg) 16%,transparent)}
+  .seg .tx .w.sel{outline:2px solid var(--accent);background:color-mix(in srgb,var(--fg) 12%,transparent)}.seg.active .tx .w.sel{outline-color:var(--on);background:rgba(0,0,0,.15)}
+  dialog{background:var(--dlg);color:var(--fg);border:1px solid var(--border);border-radius:14px;padding:20px;width:min(420px,92vw)}
   dialog::backdrop{background:rgba(0,0,0,.75)}
   dialog input{margin-bottom:12px}dialog .row{justify-content:flex-end;margin-top:4px}
   @media(max-width:560px){.seg{grid-template-columns:28px 1fr}.seg .tm{display:none}}
+
+  /* --- kvačice kao kartice s prekidačem --- */
+  .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;margin-top:16px}
+  .opt{position:relative;display:grid;grid-template-columns:36px 1fr 40px;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--border);border-radius:14px;background:var(--input);cursor:pointer;transition:.18s;color:var(--fg);font-size:14px;margin:0;user-select:none}
+  .opt input{position:absolute;opacity:0;pointer-events:none}
+  .opt .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--card2);color:var(--muted);transition:.18s}
+  .opt .ot b{display:block;font-weight:650;line-height:1.2}
+  .opt .ot i{display:block;font-style:normal;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.25}
+  .opt .sw{width:38px;height:22px;border-radius:999px;background:var(--card2);border:1px solid var(--border);position:relative;transition:.18s}
+  .opt .sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--muted);transition:.2s cubic-bezier(.3,1.6,.5,1)}
+  .opt:hover{border-color:color-mix(in srgb,var(--accent) 55%,var(--border))}
+  .opt:has(input:checked){border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--input));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 40%,transparent)}
+  .opt:has(input:checked) .ic{background:var(--accent);color:var(--on);transform:rotate(-7deg) scale(1.06)}
+  .opt:has(input:checked) .sw{background:var(--accent);border-color:var(--accent)}
+  .opt:has(input:checked) .sw::after{left:20px;background:var(--on)}
+  .opt:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+  /* --- logo dok radi obrada --- */
+  .logo i{transform-origin:left center}
+  .logo.busy{animation:pulse 1.3s ease-in-out infinite}
+  .logo.busy i{animation:eq .7s ease-in-out infinite alternate}
+  .logo.busy i:nth-child(2){animation-delay:-.25s}.logo.busy i:nth-child(3){animation-delay:-.5s}
+  @keyframes eq{from{transform:scaleX(.4)}to{transform:scaleX(1.2)}}
+  @keyframes pulse{50%{transform:scale(1.07) rotate(-3deg)}}
+  /* --- valovi u polju za fajl --- */
+  .drop{position:relative;overflow:hidden}
+  .drop canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.32;pointer-events:none}
+  .drop b,.drop span{position:relative;text-shadow:0 0 8px var(--input),0 0 3px var(--input),0 0 14px var(--input)}
+  .confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+  /* --- brzina puštanja --- */
+  .rates{display:flex;gap:3px;background:var(--input);border:1px solid var(--border);border-radius:9px;padding:2px}
+  .rates button{border:0;background:transparent;padding:3px 8px;font-size:12px;border-radius:7px;color:var(--muted);width:auto}
+  .rates button.on{background:var(--accent);color:var(--on);font-weight:700}
+  body.noaudio .player{display:none}
+  .banner{display:none;margin:0 0 12px;padding:8px 12px;border:1px dashed var(--accent);border-radius:10px;font-size:13px;color:var(--h)}
+  body.noaudio .banner{display:block}
+  /* --- historija --- */
+  .hist{display:grid;gap:8px}
+  .hrow{display:grid;grid-template-columns:1fr auto auto;gap:8px;align-items:center;padding:9px 12px;border:1px solid var(--border);border-radius:12px;background:var(--input)}
+  .hrow b{display:block;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .hrow small{color:var(--muted);font-size:12px}
+  .hrow button{padding:5px 12px;font-size:13px}
 </style>
 </head>
 <body>
@@ -94,14 +156,17 @@
 <div class="lights" id="lights"></div>
 <main>
   <header>
-    <div class="logo"><div><i style="width:22px"></i><i style="width:15px"></i><i style="width:19px"></i></div></div>
-    <div><h1><span class="ttl"><svg class="hat" viewBox="0 0 64 52" aria-hidden="true"><path d="M8 40 C10 18 26 6 46 8 C40 14 38 24 44 40 Z" fill="#ff6b6b" stroke="#ffd0d0" stroke-width="2" stroke-linejoin="round"/><path d="M20 34 C24 22 30 16 38 13" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><rect x="4" y="36" width="46" height="11" rx="5.5" fill="#fff"/><circle cx="48" cy="9" r="7" fill="#fff"/></svg>Fara Transcribe</span></h1><p>Audio ili video u titlove (SRT) · @crnifara</p></div>
-    <button class="top" id="theme" title="Prebaci dizajn"></button>
+    <div class="logo" id="logo"><div><i style="width:22px"></i><i style="width:15px"></i><i style="width:19px"></i></div></div>
+    <div><h1><span class="ttl"><svg class="hat" viewBox="0 0 64 52" aria-hidden="true"><path d="M8 40 C10 18 26 6 46 8 C40 14 38 24 44 40 Z" fill="#ff6b6b" stroke="#ffd0d0" stroke-width="2" stroke-linejoin="round"/><path d="M20 34 C24 22 30 16 38 13" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><rect x="4" y="36" width="46" height="11" rx="5.5" fill="#fff"/><circle cx="48" cy="9" r="7" fill="#fff"/></svg>Fara Transcribe</span></h1><p>Audio ili video u titlove (SRT)</p></div>
+    <div class="themes" id="themes" role="group" aria-label="Dizajn">
+      <button data-t="auto" title="Božićna u decembru, ostatak godine crno-bijela">Auto</button><button data-t="xmas">🎄 Božićna</button><button data-t="plain">Crno-bijela</button><button data-t="neon">Neon</button><button data-t="paper">Papir</button>
+    </div>
   </header>
 
   <div class="card">
     <label class="drop" id="drop" for="file">
-      <b id="dropTitle">Prevuci MP3 / audio / video ovdje</b>
+      <canvas id="wave"></canvas>
+      <b id="dropTitle">Prevuci MP3 / MP4 ovdje</b>
       <span id="dropSub">ili klikni da odabereš fajl</span>
     </label>
     <input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.mov,.mkv,.webm,.ogg,.flac" style="position:absolute;opacity:0;width:1px;height:1px">
@@ -119,12 +184,14 @@
       <div><label for="words">Riječi po titlu</label><input type="number" id="words" min="1" max="8" value="3"></div>
       <div><label for="minlast">Završna riječ, min. slova</label><input type="number" id="minlast" min="1" max="6" value="3"></div>
     </div>
-    <div class="checks">
-      <label><input type="checkbox" id="sent" checked> Prelomi na kraju rečenice</label>
-      <label><input type="checkbox" id="dedupe" checked> Ukloni ponovljene titlove</label>
-      <label><input type="checkbox" id="punct"> Ukloni interpunkciju</label>
-      <label><input type="checkbox" id="upper"> VELIKA SLOVA</label>
-      <label><input type="checkbox" id="auto" checked> Automatski preuzmi SRT kad se završi</label>
+    <div class="opts">
+      <label class="opt"><input type="checkbox" id="sent" checked><span class="ic">¶</span><span class="ot"><b>Prelomi na kraju rečenice</b><i>nova rečenica uvijek počinje novim titlom</i></span><span class="sw"></span></label>
+      <label class="opt"><input type="checkbox" id="dedupe" checked><span class="ic">≡</span><span class="ot"><b>Ukloni ponovljene titlove</b><i>isti titl više puta zaredom ostaje samo jednom</i></span><span class="sw"></span></label>
+      <label class="opt"><input type="checkbox" id="punct"><span class="ic">…</span><span class="ot"><b>Bez interpunkcije</b><i>bez tačaka, zareza i upitnika u titlovima</i></span><span class="sw"></span></label>
+      <label class="opt"><input type="checkbox" id="upper"><span class="ic">Aa</span><span class="ot"><b>VELIKA SLOVA</b><i>titlovi u stilu TikToka</i></span><span class="sw"></span></label>
+      <label class="opt"><input type="checkbox" id="auto" checked><span class="ic">↓</span><span class="ot"><b>Automatsko preuzimanje</b><i>SRT se sam spusti čim obrada završi</i></span><span class="sw"></span></label>
+      <label class="opt"><input type="checkbox" id="snd" checked><span class="ic">♪</span><span class="ot"><b>Zvuk na kraju</b><i>zvončić ili zvuk teme kad je gotovo</i></span><span class="sw"></span></label>
+      <label class="opt"><input type="checkbox" id="conf" checked><span class="ic">✦</span><span class="ot"><b>Konfeti</b><i>malo slavlja kad titlovi budu gotovi</i></span><span class="sw"></span></label>
     </div>
     <details>
       <summary>Napredno: riječi na kojima titl ne smije završiti i rječnik ispravki</summary>
@@ -138,10 +205,18 @@
       <button class="primary" id="go" disabled>Transkribuj</button>
       <span class="hint" id="devhint"></span><span class="hint" id="elapsed"></span>
     </div>
-    <progress id="bar" value="0" max="1" hidden></progress>
+    <div class="prog" id="bar" hidden><div class="flakes" id="flakes"></div></div>
     <p id="status"></p>
     <button class="primary" id="dlMain" hidden style="margin-top:10px">⬇ Preuzmi SRT</button>
     <p class="note">@crnifara</p>
+  </div>
+
+  <div class="card" id="histCard" hidden>
+    <div class="row between" style="margin-bottom:10px">
+      <h2 style="margin:0">Historija <span class="hint">· zadnjih 10, čuva se samo u ovom browseru</span></h2>
+      <button id="histClear" style="padding:5px 12px;font-size:13px">Obriši sve</button>
+    </div>
+    <div class="hist" id="hist"></div>
   </div>
 
   <div class="card" id="result" hidden>
@@ -149,6 +224,7 @@
       <h2 style="margin:0" id="stats"></h2>
       <div class="row">
         <button class="primary" data-dl="srt">Preuzmi SRT</button>
+        <button id="share" title="Kopira link u kojem su titlovi (ne treba server)">🔗 Link</button>
         <button data-dl="txt">TXT</button><button data-dl="vtt">VTT</button><button data-dl="ass">ASS</button>
       </div>
     </div>
@@ -157,10 +233,11 @@
       <button id="fix">Ispravi riječ…</button><button id="reset" disabled>Vrati automatski</button>
       <span class="hint">Klikni riječ = označi i slušaj · dvoklik = uredi titl · riječ možeš označiti i u običnom tekstu</span>
     </div>
+    <div class="banner" id="banner">Ovo je otvoreno bez zvuka (iz linka ili historije). Titlove možeš uređivati i preuzimati, ali ne i slušati.</div>
     <div class="cols">
       <div>
         <div class="screen"><div class="cap" id="cap"></div></div>
-        <div class="player"><button id="pp" title="Pusti / pauziraj">▶</button><input type="range" id="seek" min="0" max="1" step="0.01" value="0"><span id="tcur">0:00</span></div>
+        <div class="player"><button id="pp" title="Pusti / pauziraj">▶</button><input type="range" id="seek" min="0" max="1" step="0.01" value="0"><span id="tcur">0:00</span><div class="rates" id="rates"><button data-r="0.75">0,75×</button><button data-r="1" class="on">1×</button><button data-r="1.5">1,5×</button></div></div>
         <div class="list" id="list"></div>
       </div>
       <div>
@@ -476,11 +553,12 @@ return {DEFAULT_WEAK, buildSegments, toSrt, toVtt, toTxt, toAss, plainFromWords,
 window.addEventListener("error", e => { const s = document.getElementById("status"); if (s) { s.textContent = "Greška: " + e.message; s.className = "err"; } });
 const $ = id => document.getElementById(id);
 const au = new Audio(); au.preload = "auto";
+let peaks = null, wprog = -1, curFile = null, curHist = null, hasAudio = false;
 let dur = 1, eta = 0, words = null, fileName = "titlovi", audio = null, busy = false;
 
 (() => { const s = $("snow"); for (let i = 0; i < 70; i++) { const f = document.createElement("b"); f.textContent = i % 4 ? "•" : "❄"; f.style.left = Math.random() * 100 + "%"; f.style.fontSize = 6 + Math.random() * 9 + "px"; f.style.animationDuration = 9 + Math.random() * 12 + "s"; f.style.animationDelay = -Math.random() * 20 + "s"; s.appendChild(f); } })();
 $("weak").value = C.DEFAULT_WEAK;
-const SAVE = ["lang","model","words","minlast","weak","dict"], CHK = ["sent","dedupe","punct","upper","auto"];
+const SAVE = ["lang","model","words","minlast","weak","dict"], CHK = ["sent","dedupe","punct","upper","auto","snd","conf"];
 try {
   const s = JSON.parse(localStorage.getItem("fara") || "{}");
   SAVE.forEach(k => { if (s[k] != null && s[k] !== "") $(k).value = s[k]; });
@@ -513,7 +591,7 @@ $("file").onchange = e => { const f = e.target.files[0]; if (f) pick(f); e.targe
 
 async function pick(f) {
   if (busy) return;
-  fileName = f.name.replace(/\.[^.]+$/, "") || "titlovi"; fileRules = ""; selWord = "";
+  fileName = f.name.replace(/\.[^.]+$/, "") || "titlovi"; fileRules = ""; selWord = ""; curFile = f; curHist = null; peaks = null; wprog = -1; dirty = true; hasAudio = false; document.body.classList.remove("noaudio");
   $("dropTitle").textContent = f.name;
   $("dropSub").textContent = `${mb(f.size)} MB · čitam zvuk…`;
   $("go").disabled = true; words = null; $("result").hidden = true; $("dlMain").hidden = true;
@@ -525,7 +603,10 @@ async function pick(f) {
     ctx.close();
     const n = dec.length, mono = new Float32Array(n);
     for (let c = 0; c < dec.numberOfChannels; c++) { const d = dec.getChannelData(c); for (let i = 0; i < n; i++) mono[i] += d[i] / dec.numberOfChannels; }
-    audio = mono; dur = dec.duration; $("seek").max = dur;
+    audio = mono; dur = dec.duration; $("seek").max = dur; hasAudio = true;
+    { const nb = 220, step = Math.max(1, Math.floor(n / nb)); peaks = new Float32Array(nb); let mx = 1e-6;
+      for (let k = 0; k < nb; k++) { let m = 0; for (let i = k * step, e = Math.min(n, i + step); i < e; i += 7) { const v = Math.abs(mono[i]); if (v > m) m = v; } peaks[k] = m; if (m > mx) mx = m; }
+      for (let k = 0; k < nb; k++) peaks[k] = Math.pow(peaks[k] / mx, 0.7); dirty = true; }
     const m = Math.floor(dec.duration / 60), s = Math.round(dec.duration % 60);
     $("dropSub").textContent = `Spremno · trajanje ${m}:${String(s).padStart(2, "0")} · klikni za drugi fajl`;
     $("go").disabled = false; status("");
@@ -551,11 +632,13 @@ worker.onmessage = ev => {
     if (!words.length) { status("Nije prepoznat govor u ovom fajlu.", true); return; }
     status(m.wordLevel ? "Gotovo." : "Gotovo (ovaj model nema vrijeme po riječima, pa je vrijeme procijenjeno).");
     render();
+    playDone(); confetti(); $("logo").classList.remove("busy"); wprog = -1; dirty = true;
+    curHist = Date.now(); histSave(true);
     $("dlMain").hidden = false;
     if ($("auto").checked) download("srt");
   } else if (m.type === "error") {
     busy = false; stopTimer(); $("go").disabled = false; $("bar").hidden = true;
-    status("Greška: " + m.message, true);
+    status("Greška: " + m.message, true); playErr(); $("logo").classList.remove("busy"); wprog = -1; dirty = true;
   }
 };
 worker.onerror = e => { busy = false; $("go").disabled = false; status("Ne mogu učitati Whisper biblioteku (provjeri internet ili probaj Chrome/Edge). " + (e.message || ""), true); };
@@ -566,7 +649,7 @@ function stopTimer() { clearInterval(timer); $("elapsed").textContent = ""; }
 $("go").onclick = () => {
   if (!audio || busy) return;
   busy = true; $("go").disabled = true; $("result").hidden = true; $("dlMain").hidden = true; $("bar").value = 0; $("bar").hidden = false;
-  status("Pokrećem…"); save(); startTimer();
+  status("Pokrećem…"); save(); startTimer(); ensureAudio(); $("logo").classList.add("busy");
   worker.postMessage({ audio, model: $("model").value, language: $("lang").value || null, device: hasGpu ? "webgpu" : "wasm" });
 };
 
@@ -623,6 +706,7 @@ function refresh() {
   $("undo").disabled = !undoSt.length; $("redo").disabled = !redoSt.length; $("reset").disabled = !edited;
   $("result").hidden = false;
   updateScreen(au.currentTime || 0);
+  if (curHist && words) histDebounce();
 }
 
 // --- plejer i "ekran" s titlovima ---
@@ -654,7 +738,9 @@ au.onplay = () => { $("pp").textContent = "⏸"; cancelAnimationFrame(raf); loop
 au.onpause = au.onended = () => { $("pp").textContent = "▶"; cancelAnimationFrame(raf); updateScreen(au.currentTime); };
 $("pp").onclick = () => { stopAt = null; au.paused ? au.play().catch(() => {}) : au.pause(); };
 $("seek").oninput = () => { stopAt = null; au.currentTime = +$("seek").value; updateScreen(au.currentTime); };
-function playSeg(i) { const s = segs[i]; if (!s) return; stopAt = s[1]; au.currentTime = s[0] + 0.001; au.play().catch(() => {}); updateScreen(s[0] + 0.001); }
+function playSeg(i) {
+  const s = segs[i]; if (!s) return;
+  if (!hasAudio) { $("cap").textContent = s[2]; const rows = $("list").children; if (rows[activeIdx]) rows[activeIdx].classList.remove("active"); activeIdx = i; if (rows[i]) rows[i].classList.add("active"); return; } stopAt = s[1]; au.currentTime = s[0] + 0.001; au.play().catch(() => {}); updateScreen(s[0] + 0.001); }
 
 // --- klik = slušaj, dvoklik = uredi ---
 $("list").addEventListener("click", e => {
@@ -723,14 +809,68 @@ function lights() {
   }
 }
 lights(); let rz; addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(lights, 200); });
-function setTheme(plain) {
-  document.body.classList.toggle("plain", plain);
-  $("theme").textContent = plain ? "🎄 Uključi božićni dizajn" : "Običan crno-bijeli dizajn";
-  try { localStorage.setItem("faraTheme", plain ? "plain" : "xmas"); } catch {}
+let wcol = "#fff", dirty = true;
+function setTheme(choice) {
+  if (!["auto", "xmas", "plain", "neon", "paper"].includes(choice)) choice = "auto";
+  const name = choice === "auto" ? (new Date().getMonth() === 11 ? "xmas" : "plain") : choice;   // decembar = božićna
+  document.body.dataset.theme = name; document.body.dataset.choice = choice;
+  document.querySelectorAll("#themes button").forEach(b => b.classList.toggle("on", b.dataset.t === choice));
+  try { localStorage.setItem("faraTheme2", choice); } catch {}
+  wcol = getComputedStyle(document.body).getPropertyValue("--accent").trim() || "#fff"; dirty = true;
 }
-let plainSaved = false; try { plainSaved = localStorage.getItem("faraTheme") === "plain"; } catch {}
-setTheme(plainSaved);
-$("theme").onclick = () => setTheme(!document.body.classList.contains("plain"));
+let savedTheme = "auto"; try { savedTheme = localStorage.getItem("faraTheme2") || "auto"; } catch {}
+setTheme(savedTheme);
+document.querySelectorAll("#themes button").forEach(b => b.onclick = () => setTheme(b.dataset.t));
+
+// --- animacija napretka: pahuljice se pune ---
+const FLAKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2M2.8 10.2l3.1.8-.8 3.1M21.2 13.8l-3.1-.8.8-3.1M5.1 5.5l.8 3.1-3.1.8M18.9 18.5l-.8-3.1 3.1-.8"/></svg>';
+const NF = 12, fills = [], cells = [];
+(() => {
+  const box = $("flakes");
+  for (let i = 0; i < NF; i++) {
+    const c = document.createElement("span"); c.className = "fl";
+    c.innerHTML = '<span class="dim">' + FLAKE + '</span><span class="fill">' + FLAKE + '</span>';
+    box.appendChild(c); cells.push(c); fills.push(c.querySelector(".fill"));
+  }
+  const p = document.createElement("span"); p.className = "pct"; p.id = "pct"; box.appendChild(p);
+})();
+Object.defineProperty($("bar"), "value", {
+  get() { return this._v || 0; },
+  set(v) {
+    v = Math.max(0, Math.min(1, +v || 0)); this._v = v;
+    const x = v * NF;
+    fills.forEach((f, i) => { f.style.width = Math.max(0, Math.min(1, x - i)) * 100 + "%"; });
+    cells.forEach((c, i) => c.classList.toggle("cur", i === Math.min(NF - 1, Math.floor(x)) && v < 1));
+    $("pct").textContent = Math.round(v * 100) + "%";
+    wprog = busy ? v : -1; dirty = true;
+  }
+});
+
+// --- zvukovi (sintetizirani, bez fajlova) ---
+let actx = null;
+function ensureAudio() { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === "suspended") actx.resume(); } catch {} }
+function tone(f, t0, d, type = "sine", vol = 0.18) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = type; o.frequency.value = f; o.connect(g); g.connect(actx.destination);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+  o.start(t0); o.stop(t0 + d + 0.05);
+}
+function bell(f, t0, d) { tone(f, t0, d, "sine", 0.2); tone(f * 2.01, t0, d * 0.6, "sine", 0.07); tone(f * 3.02, t0, d * 0.3, "sine", 0.03); }
+function playDone() {
+  if (!$("snd").checked) return;
+  ensureAudio(); if (!actx) return;
+  const t = actx.currentTime + 0.06, th = document.body.dataset.theme;
+  if (th === "xmas") {                       // zvončići: "Jingle Bells" (refren)
+    const E = 659.25, G = 783.99, Cc = 523.25, D = 587.33, q = 0.14;
+    [[E, 0, 1], [E, 1, 1], [E, 2, 2], [E, 4, 1], [E, 5, 1], [E, 6, 2], [E, 8, 1], [G, 9, 1], [Cc, 10, 1.5], [D, 11.5, 0.5], [E, 12, 4]]
+      .forEach(([f, b, l]) => bell(f, t + b * q, Math.max(0.25, l * q * 1.6)));
+  } else if (th === "neon") {                // sintisajzer arpeggio
+    [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => { tone(f, t + i * 0.08, 0.28, "square", 0.05); tone(f / 2, t + i * 0.08, 0.28, "triangle", 0.08); });
+  } else {                                   // "ding-dong"
+    bell(659.25, t, 0.7); bell(880, t + 0.22, 1.0);
+  }
+}
+function playErr() { if (!$("snd").checked) return; ensureAudio(); if (!actx) return; const t = actx.currentTime + 0.05; tone(300, t, 0.22, "triangle", 0.18); tone(210, t + 0.2, 0.4, "triangle", 0.18); }
 
 const FMT = { srt: [C.toSrt, "\ufeff"], vtt: [C.toVtt, ""], txt: [() => plainText() + "\n", "\ufeff"], ass: [C.toAss, "\ufeff"] };
 function download(k) {
@@ -741,6 +881,169 @@ function download(k) {
 }
 document.querySelectorAll("[data-dl]").forEach(b => b.onclick = () => download(b.dataset.dl));
 $("dlMain").onclick = () => download("srt");
+
+// ================= valovi / waveform u polju za fajl =================
+const wc = $("wave"), wx = wc.getContext("2d");
+function sizeWave() { const r = $("drop").getBoundingClientRect(), d = devicePixelRatio || 1; wc.width = Math.max(1, r.width * d); wc.height = Math.max(1, r.height * d); dirty = true; }
+new ResizeObserver(sizeWave).observe($("drop")); sizeWave();
+let phase = 0;
+function drawWave() {
+  requestAnimationFrame(drawWave);
+  if (peaks && !dirty && !busy) return;
+  const W = wc.width, H = wc.height, d = devicePixelRatio || 1;
+  wx.clearRect(0, 0, W, H); wx.fillStyle = wx.strokeStyle = wcol;
+  if (peaks) {
+    const n = peaks.length, bw = W / n;
+    for (let i = 0; i < n; i++) {
+      const hh = Math.max(3 * d, peaks[i] * H * 0.78);
+      wx.globalAlpha = (wprog >= 0 && i / n <= wprog) ? 0.95 : 0.38;
+      wx.fillRect(i * bw + bw * 0.18, (H - hh) / 2, bw * 0.64, hh);
+    }
+  } else {
+    phase += 0.03;
+    for (let k = 0; k < 3; k++) {
+      wx.globalAlpha = 0.5 - k * 0.14; wx.lineWidth = 2 * d; wx.beginPath();
+      for (let x = 0; x <= W; x += 4) {
+        const env = Math.sin(x / W * Math.PI);
+        const y = H / 2 + Math.sin(x / W * Math.PI * (5 + k * 2.5) + phase * (1 + k * 0.45)) * H * (0.2 - k * 0.045) * env;
+        x ? wx.lineTo(x, y) : wx.moveTo(x, y);
+      }
+      wx.stroke();
+    }
+  }
+  wx.globalAlpha = 1; dirty = false;
+}
+drawWave();
+
+// ================= konfeti =================
+function confetti() {
+  if (!$("conf").checked) return;
+  const cv = document.createElement("canvas"); cv.className = "confetti"; document.body.appendChild(cv);
+  const d = devicePixelRatio || 1, W = cv.width = innerWidth * d, H = cv.height = innerHeight * d, c = cv.getContext("2d");
+  const pal = { xmas: ["#ff6b6b", "#ffffff", "#ffd166", "#34d399"], neon: ["#00f0ff", "#ff2bd6", "#8a5cff", "#ffffff"], plain: ["#ffffff", "#bdbdbd", "#7a7a7a"], paper: ["#c2410c", "#1f1b16", "#e9a23b", "#2b6cb0"] }[document.body.dataset.theme] || ["#fff"];
+  const ps = Array.from({ length: 160 }, (_, i) => ({
+    x: W * (0.2 + Math.random() * 0.6), y: H * 0.35 + Math.random() * 40, vx: (Math.random() - 0.5) * 16 * d, vy: -(8 + Math.random() * 14) * d,
+    r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 0.4, s: (5 + Math.random() * 7) * d, col: pal[i % pal.length], sh: i % 3
+  }));
+  const t0 = performance.now(); popSound();
+  (function tick(now) {
+    const el = now - t0; c.clearRect(0, 0, W, H);
+    for (const p of ps) {
+      p.vy += 0.38 * d; p.vx *= 0.992; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.globalAlpha = Math.max(0, 1 - Math.max(0, el - 2600) / 900); c.fillStyle = p.col;
+      if (p.sh === 0) c.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); else if (p.sh === 1) { c.beginPath(); c.arc(0, 0, p.s / 2.4, 0, 6.28); c.fill(); } else { c.beginPath(); c.moveTo(0, -p.s / 2); c.lineTo(p.s / 2, p.s / 2); c.lineTo(-p.s / 2, p.s / 2); c.fill(); }
+      c.restore();
+    }
+    if (el < 3600) requestAnimationFrame(tick); else cv.remove();
+  })(t0);
+}
+function popSound() {
+  if (!$("snd").checked) return; ensureAudio(); if (!actx) return;
+  for (const o of [0, 0.09, 0.2]) {
+    const t = actx.currentTime + 0.02 + o, len = Math.floor(actx.sampleRate * 0.14), buf = actx.createBuffer(1, len, actx.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3);
+    const s = actx.createBufferSource(), g = actx.createGain(), f = actx.createBiquadFilter();
+    f.type = "bandpass"; f.frequency.value = 1800 + o * 4000; s.buffer = buf; g.gain.value = 0.35; s.connect(f); f.connect(g); g.connect(actx.destination); s.start(t);
+  }
+}
+
+// ================= brzina puštanja =================
+document.querySelectorAll("#rates button").forEach(b => b.onclick = () => {
+  au.playbackRate = +b.dataset.r; au.preservesPitch = true;
+  document.querySelectorAll("#rates button").forEach(x => x.classList.toggle("on", x === b));
+});
+
+// ================= historija (IndexedDB, samo u ovom browseru) =================
+const dbp = new Promise((res, rej) => {
+  try {
+    const r = indexedDB.open("fara-hist", 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("hist", { keyPath: "id" }); r.result.createObjectStore("blobs"); };
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  } catch (e) { rej(e); }
+});
+dbp.catch(() => {});
+const rq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const st = async (s, m = "readonly") => (await dbp).transaction(s, m).objectStore(s);
+const hAll = async () => rq((await st("hist")).getAll());
+const hPut = async rec => rq((await st("hist", "readwrite")).put(rec));
+const bPut = async (id, b) => rq((await st("blobs", "readwrite")).put(b, id));
+const bGet = async id => rq((await st("blobs")).get(id));
+const hDel = async id => { await rq((await st("hist", "readwrite")).delete(id)); await rq((await st("blobs", "readwrite")).delete(id)); };
+let curHasBlob = false, histT = 0;
+function histDebounce() { clearTimeout(histT); histT = setTimeout(() => histSave(false), 800); }
+async function histSave(first) {
+  try {
+    if (!curHist || !words) return;
+    if (first) { curHasBlob = false; if (curFile && curFile.size <= 60e6) { try { await bPut(curHist, curFile); curHasBlob = true; } catch {} } }
+    await hPut({ id: curHist, name: fileName, ts: curHist, dur, words, edited, segs: edited ? clone(segs) : null, rules: fileRules, nseg: segs.length, blob: curHasBlob });
+    if (first) { const all = (await hAll()).sort((a, b) => b.ts - a.ts); for (const r of all.slice(10)) await hDel(r.id); }
+    histRender();
+  } catch (e) { console.warn("Historija nije sačuvana", e); }
+}
+async function histRender() {
+  let all = [];
+  try { all = (await hAll()).sort((a, b) => b.ts - a.ts); } catch {}
+  const box = $("hist"); box.textContent = "";
+  $("histCard").hidden = !all.length;
+  for (const r of all) {
+    const row = document.createElement("div"); row.className = "hrow";
+    const d = new Date(r.ts), pad = x => String(x).padStart(2, "0");
+    const info = document.createElement("div");
+    const b = document.createElement("b"); b.textContent = r.name;
+    const s = document.createElement("small"); s.textContent = `${pad(d.getDate())}.${pad(d.getMonth() + 1)}. ${pad(d.getHours())}:${pad(d.getMinutes())} · ${clock(r.dur || 0)} · ${r.nseg} titlova${r.edited ? " · uređeno" : ""}${r.blob ? " · sa zvukom" : ""}`;
+    info.append(b, s);
+    const o = document.createElement("button"); o.className = "primary"; o.textContent = "Otvori"; o.style.cssText = "padding:5px 14px;font-size:13px"; o.onclick = () => histOpen(r.id);
+    const x = document.createElement("button"); x.textContent = "✕"; x.title = "Obriši iz historije"; x.style.cssText = "padding:5px 10px;font-size:13px"; x.onclick = async () => { try { await hDel(r.id); } catch {} if (curHist === r.id) curHist = null; histRender(); };
+    row.append(info, o, x); box.appendChild(row);
+  }
+}
+async function histOpen(id) {
+  if (busy) return;
+  try {
+    const r = (await hAll()).find(x => x.id === id); if (!r) return;
+    const blob = r.blob ? await bGet(id) : null;
+    if (au.src) { try { URL.revokeObjectURL(au.src); } catch {} au.removeAttribute("src"); }
+    hasAudio = !!blob; if (blob) au.src = URL.createObjectURL(blob);
+    document.body.classList.toggle("noaudio", !hasAudio);
+    fileName = r.name; words = r.words; dur = r.dur || 1; $("seek").max = dur; fileRules = r.rules || ""; selWord = "";
+    audio = null; curFile = null; peaks = null; dirty = true; curHist = id; curHasBlob = !!blob;
+    edited = !!r.edited; undoSt = []; redoSt = [];
+    if (edited) segs = clone(r.segs); else build();
+    $("dropTitle").textContent = r.name; $("dropSub").textContent = "Otvoreno iz historije · za novu transkripciju ubaci fajl"; $("go").disabled = true;
+    refresh(); status("Otvorena je sačuvana transkripcija.");
+    $("result").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) { status("Ne mogu otvoriti iz historije: " + e.message, true); }
+}
+$("histClear").onclick = async () => { if (!confirm("Obrisati cijelu historiju?")) return; try { for (const r of await hAll()) await hDel(r.id); } catch {} histRender(); };
+histRender();
+
+// ================= dijeljenje linkom (bez servera: titlovi su u samom linku) =================
+const b64 = u8 => { let s = ""; u8.forEach(b => s += String.fromCharCode(b)); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const unb64 = s => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+async function pipe(ctor, data) { const s = new ctor("deflate-raw"), w = s.writable.getWriter(); w.write(data); w.close(); return new Uint8Array(await new Response(s.readable).arrayBuffer()); }
+$("share").onclick = async () => {
+  if (!segs.length) return;
+  try {
+    const payload = JSON.stringify({ v: 1, n: fileName, d: Math.round(dur * 10) / 10, s: segs.map(s => [Math.round(s[0] * 100) / 100, Math.round(s[1] * 100) / 100, s[2]]) });
+    const link = location.href.split("#")[0] + "#s=" + b64(await pipe(CompressionStream, new TextEncoder().encode(payload)));
+    try { await navigator.clipboard.writeText(link); }
+    catch { const t = document.createElement("textarea"); t.value = link; document.body.appendChild(t); t.select(); document.execCommand("copy"); t.remove(); }
+    status(`Link je kopiran (${Math.ceil(link.length / 1024)} KB). Ko ga otvori vidi ove titlove i može ih preuzeti. Zvuk se ne šalje.` + (link.length > 30000 ? " Link je dug; neke aplikacije ga mogu skratiti, pa ga bolje pošalji kao tekst ili preko emaila." : ""));
+  } catch (e) { status("Ne mogu napraviti link: " + e.message, true); }
+};
+async function openShared(code) {
+  try {
+    const o = JSON.parse(new TextDecoder().decode(await pipe(DecompressionStream, unb64(code))));
+    if (!o || !Array.isArray(o.s)) throw new Error("neispravan link");
+    fileName = o.n || "titlovi"; dur = o.d || o.s[o.s.length - 1][1] || 1; $("seek").max = dur;
+    segs = o.s.map(s => [+s[0], +s[1], String(s[2])]); words = clone(segs); edited = true; fileRules = ""; curHist = null; hasAudio = false;
+    if (au.src) { try { URL.revokeObjectURL(au.src); } catch {} au.removeAttribute("src"); }
+    document.body.classList.add("noaudio"); undoSt = []; redoSt = [];
+    $("dropTitle").textContent = fileName; $("dropSub").textContent = "Titlovi iz linka · za novu transkripciju ubaci fajl";
+    refresh(); status("Otvoreni su titlovi iz linka.");
+  } catch (e) { status("Link se ne može otvoriti: " + e.message, true); }
+}
+if (location.hash.startsWith("#s=")) openShared(location.hash.slice(3));
 </script>
 </body>
 </html>
