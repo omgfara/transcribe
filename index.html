@@ -40,6 +40,7 @@
   details summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:14px}
   .hint{color:var(--muted);font-size:12px;margin-top:4px}
   h2{font-size:15px;margin:0 0 10px}
+  .foot{text-align:center;font-size:12.5px;letter-spacing:.04em;color:var(--muted);padding:26px 16px 90px}
   .note{font-size:12px;color:var(--muted);margin-top:10px}
   .ttl{position:relative;display:inline-block}
   .hat{position:absolute;width:54px;height:44px;left:-12px;top:-33px;transform:rotate(-12deg);filter:drop-shadow(0 2px 3px #000)}
@@ -87,7 +88,16 @@
   .fl .dim{opacity:.35}
   .fl .fill{position:absolute;left:0;top:0;height:100%;width:0;overflow:hidden;color:var(--accent);filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 70%,transparent))}
   .fl .fill svg{width:26px;color:inherit}
-  .fl.cur{animation:spin 2.4s linear infinite}
+  .fl i{display:block;font-style:normal}
+  .fl .sd{display:none}
+  body:not([data-theme=xmas]) .fl .sf{display:none}
+  body:not([data-theme=xmas]) .fl .sd{display:block}
+  body:not([data-theme=xmas]) .fl{width:20px;height:26px}
+  body:not([data-theme=xmas]) .fl svg{width:20px}
+  body:not([data-theme=xmas]) .fl .fill svg{width:20px}
+  body[data-theme=xmas] .fl.cur{animation:spin 2.4s linear infinite}
+  body:not([data-theme=xmas]) .fl.cur .fill{animation:dotp .9s ease-in-out infinite alternate}
+  @keyframes dotp{from{opacity:.55}to{opacity:1}}
   @keyframes spin{to{transform:rotate(360deg)}}
   .pct{margin-left:10px;font-weight:700;font-size:14px;min-width:40px;color:var(--accent)}
   .top{margin-left:auto;align-self:flex-start;font-size:13px;padding:6px 12px}
@@ -320,7 +330,6 @@
     <div class="prog" id="bar" hidden><div class="flakes" id="flakes"></div></div>
     <p id="status"></p>
     <button class="primary" id="dlMain" hidden style="margin-top:10px">⬇ Preuzmi SRT</button>
-    <p class="note">@crnifara</p>
   </div>
 
   <div class="card" id="histCard" hidden>
@@ -336,7 +345,7 @@
       <h2 style="margin:0" id="stats"></h2>
       <div class="row">
         <button class="primary" data-dl="srt">Preuzmi SRT</button>
-        <button id="share" title="Kopira link u kojem su titlovi">🔗 Link</button>
+        <button id="share" title="Kopira link u kojem su titlovi (ne treba server)">🔗 Link</button>
         <button data-dl="txt">TXT</button><button data-dl="vtt">VTT</button><button data-dl="ass">ASS</button>
       </div>
     </div>
@@ -382,6 +391,8 @@
     <div class="row"><button type="button" id="mCancel">Odustani</button><button class="primary" id="mOk" disabled style="padding:8px 18px;font-size:15px">Spoji i otvori</button></div>
   </form></dialog>
 
+  <footer class="foot">Fara Transcribe · 2026</footer>
+
   <div class="mascot" id="mascot" data-s="sleep" aria-hidden="true">
     <div class="bubble" id="mbub">Zzz… ubaci fajl</div>
     <svg class="fara" viewBox="0 0 120 124">
@@ -392,9 +403,6 @@
         <path class="arm ar" d="M100 74 C112 74 114 90 106 96" stroke="var(--accent2)" stroke-width="9" stroke-linecap="round" fill="none"/>
         <path d="M60 14 C94 14 106 44 106 74 C106 100 88 112 60 112 C32 112 14 100 14 74 C14 44 26 14 60 14Z" fill="var(--accent)"/>
         <ellipse cx="60" cy="90" rx="30" ry="19" fill="#fff" opacity=".2"/>
-        <path d="M22 62 C18 30 38 8 60 8 C82 8 102 30 98 62" fill="none" stroke="#20202a" stroke-width="7" stroke-linecap="round"/>
-        <rect x="12" y="52" width="16" height="30" rx="8" fill="#20202a"/><rect x="92" y="52" width="16" height="30" rx="8" fill="#20202a"/>
-        <rect class="cup" x="16" y="58" width="8" height="18" rx="4" fill="var(--accent2)"/><rect class="cup" x="96" y="58" width="8" height="18" rx="4" fill="var(--accent2)"/>
         <circle cx="36" cy="78" r="6" fill="#ff8fa3" opacity=".55"/><circle cx="84" cy="78" r="6" fill="#ff8fa3" opacity=".55"/>
         <g class="e-open"><circle cx="46" cy="62" r="7" fill="#1b1b22"/><circle cx="74" cy="62" r="7" fill="#1b1b22"/><circle cx="48.5" cy="59.5" r="2.4" fill="#fff"/><circle cx="76.5" cy="59.5" r="2.4" fill="#fff"/></g>
         <g class="e-closed" fill="none" stroke="#1b1b22" stroke-width="3.2" stroke-linecap="round"><path d="M39 62 Q46 69 53 62"/><path d="M67 62 Q74 69 81 62"/></g>
@@ -407,7 +415,7 @@
         <path class="sweat" d="M94 42 q6 9 0 14 q-6 -5 0 -14z" fill="#7cc7ff"/>
         <text class="zz" x="94" y="34" font-size="17" fill="var(--fg)" font-weight="800">z</text><text class="zz z2" x="102" y="22" font-size="13" fill="var(--fg)" font-weight="800">z</text>
         <path class="star" d="M12 24 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ffd166"/><path class="star s2" d="M104 18 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2z" fill="#ffd166"/><path class="star s3" d="M108 60 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5z" fill="#fff"/>
-        <g class="mhat" transform="translate(26 -22) rotate(-8 30 30) scale(1.05)"><path d="M8 40 C10 18 26 6 46 8 C40 14 38 24 44 40 Z" fill="#ff6b6b" stroke="#ffd0d0" stroke-width="2" stroke-linejoin="round"/><rect x="4" y="36" width="46" height="11" rx="5.5" fill="#fff"/><circle cx="48" cy="9" r="7" fill="#fff"/></g>
+        <g class="cap2" transform="translate(60 40) scale(.8) translate(-60 -40)"><path d="M20 38 C20 12 40 4 60 4 C80 4 100 12 100 38 Z" fill="#fff" stroke="#d9d9e0" stroke-width="2" stroke-linejoin="round"/><path d="M60 4 V38" stroke="#e4e4ea" stroke-width="1.5"/><circle cx="60" cy="4" r="3.5" fill="#e8e8ee"/><path d="M14 38 H106 C106 44 98 46 90 46 H30 C22 46 14 44 14 38Z" fill="#f2f2f6" stroke="#d9d9e0" stroke-width="2" stroke-linejoin="round"/><path d="M22 46 C40 56 80 56 98 46 C100 54 88 62 60 62 C32 62 20 54 22 46Z" fill="#fff" stroke="#d9d9e0" stroke-width="2" stroke-linejoin="round"/><text x="60" y="31" text-anchor="middle" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="17" letter-spacing="1" fill="#e11d2e">FARA</text></g>
       </g>
     </svg>
   </div>
@@ -724,7 +732,7 @@ $("model").querySelector('[value=turbo]').disabled = true;
 $("devhint").textContent = "Provjeravam grafičku karticu…";
 (async () => {
   try { hasGpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch { hasGpu = false; }
-  $("devhint").textContent = hasGpu ? "WebGPU je dostupan (brže)." : "Radi na procesoru";
+  $("devhint").textContent = hasGpu ? "WebGPU je dostupan (brže)." : "Radi na procesoru (sporije, ali radi).";
   $("model").querySelector('[value=turbo]').disabled = !hasGpu;
   if (!hasGpu && $("model").value === "turbo") $("model").value = "small";
   syncSegs();
@@ -1057,12 +1065,13 @@ applyFx();
 
 // --- animacija napretka: pahuljice se pune ---
 const FLAKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7"/><path d="M9.5 3.8L12 6l2.5-2.2M9.5 20.2L12 18l2.5 2.2M2.8 10.2l3.1.8-.8 3.1M21.2 13.8l-3.1-.8.8-3.1M5.1 5.5l.8 3.1-3.1.8M18.9 18.5l-.8-3.1 3.1-.8"/></svg>';
+const DOT = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="currentColor"/></svg>';
 const NF = 12, fills = [], cells = [];
 (() => {
   const box = $("flakes");
   for (let i = 0; i < NF; i++) {
     const c = document.createElement("span"); c.className = "fl";
-    c.innerHTML = '<span class="dim">' + FLAKE + '</span><span class="fill">' + FLAKE + '</span>';
+    c.innerHTML = '<span class="dim"><i class="sf">' + FLAKE + '</i><i class="sd">' + DOT + '</i></span><span class="fill"><i class="sf">' + FLAKE + '</i><i class="sd">' + DOT + '</i></span>';
     box.appendChild(c); cells.push(c); fills.push(c.querySelector(".fill"));
   }
   const p = document.createElement("span"); p.className = "pct"; p.id = "pct"; box.appendChild(p);
