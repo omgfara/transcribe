@@ -54,6 +54,26 @@
   body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg);pointer-events:none;transform:translateZ(0)}
   header{position:relative;z-index:50}
   .opt[hidden]{display:none}
+  .hasSpk .seg{grid-template-columns:30px 200px 92px 1fr}
+  .seg .sp{font-size:11.5px;font-weight:700;border-radius:999px;padding:2px 9px;border:1px solid var(--sc);color:var(--sc);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;user-select:none}
+  .seg .sp:hover{background:color-mix(in srgb,var(--sc) 18%,transparent)}
+  .seg.active .sp{color:var(--on);border-color:var(--on)}
+  #cap[data-who]:not([data-who=""])::before{content:attr(data-who);display:block;font-size:.5em;font-weight:700;letter-spacing:.05em;margin-bottom:2px;color:var(--wc,var(--accent))}
+  @media(max-width:560px){.hasSpk .seg{grid-template-columns:28px 84px 1fr}}
+  .batch{margin-top:16px;border:1px solid var(--border);border-radius:16px;background:var(--input);padding:12px}
+  .batch[hidden]{display:none}
+  .bh{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:2px 4px 8px}
+  .brow{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:11px;font-size:14px}
+  .brow:nth-child(odd){background:color-mix(in srgb,var(--fg) 4%,transparent)}
+  .brow .bn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .brow .bs{font-size:12.5px;color:var(--muted);white-space:nowrap}
+  .brow.work .bs{color:var(--accent);font-weight:700}.brow.done .bs{color:var(--good)}.brow.err .bs{color:var(--bad)}
+  .brow button{padding:4px 10px;font-size:12.5px;border-radius:8px}
+  .bf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+  .bf .sel{width:auto}.bf select{width:auto;padding:8px 12px}
+  .mc .cch{display:none;color:var(--good);font-size:11.5px;margin-top:3px;font-weight:600}
+  .mc.cached .cch{display:block}
+  .mhint{margin:6px 2px 0;color:var(--muted);font-size:12.5px}
   .tpick{position:relative}
   .tbtn{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 7px;border-radius:14px;background:var(--card);border:1px solid var(--border);color:var(--fg)}
   .tbtn .tsw{width:30px;height:30px;border-radius:10px;flex:none;background:var(--pbg,var(--card2));position:relative;box-shadow:inset 0 0 0 1px #ffffff22}
@@ -231,7 +251,9 @@
   .mc.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--input));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent)}
   .mc.on::after{content:"✓";position:absolute;right:10px;top:8px;font-size:13px;font-weight:800;color:var(--accent)}
   .mc:disabled{opacity:.45;cursor:not-allowed}
-  .nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+  .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media(max-width:820px){.nums{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:520px){.nums{grid-template-columns:1fr}}
   .fld{background:var(--input);border:1px solid var(--border);border-radius:14px;padding:10px 12px}
   .fld label{margin:0 0 6px;font-size:12px;color:var(--muted)}
   .fld .hint{margin:6px 0 0;font-size:11.5px}
@@ -298,6 +320,20 @@
 </style>
 <link rel="icon" id="fav" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ff6b6b%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
+<script>
+(() => {   // višenitni rad na GitHub Pages: servisni radnik (coi-sw.js) dodaje potrebna zaglavlja
+  try {
+    if (!("serviceWorker" in navigator) || location.protocol === "file:") return;
+    if (/[?&]nocoi\b/.test(location.search)) { navigator.serviceWorker.getRegistrations().then(rs => { rs.forEach(r => r.unregister()); }); return; }
+    if (window.crossOriginIsolated) return;
+    const once = () => { try { if (sessionStorage.getItem("faraCoi")) return; sessionStorage.setItem("faraCoi", "1"); } catch { return; } location.reload(); };
+    navigator.serviceWorker.register("coi-sw.js").then(reg => {
+      if (reg.active && !navigator.serviceWorker.controller) once();
+      else reg.addEventListener("updatefound", () => { const w = reg.installing; if (w) w.addEventListener("statechange", () => { if (w.state === "activated") once(); }); });
+    }).catch(() => {});
+  } catch {}
+})();
+</script>
 </head>
 <body>
 <div class="wm" id="wm" aria-hidden="true"></div>
@@ -328,10 +364,11 @@
     </label>
     <div class="tbar"><button type="button" id="impBtn" title="Učitaj postojeći SRT ili VTT da ga urediš">📄 Uvezi SRT/VTT</button><button type="button" id="mrgBtn" title="Spoji dva SRT-a u jedan">⛓ Spoji dva SRT-a</button></div>
     <input type="file" id="subfile" accept=".srt,.vtt,.txt" style="position:absolute;opacity:0;width:1px;height:1px">
-    <input type="file" id="file" accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.mov,.mkv,.webm,.ogg,.flac" style="position:absolute;opacity:0;width:1px;height:1px">
+    <input type="file" id="file" multiple accept="audio/*,video/*,.mp3,.wav,.m4a,.mp4,.mov,.mkv,.webm,.ogg,.flac" style="position:absolute;opacity:0;width:1px;height:1px">
 
     <div class="grp"><p class="gl">Jezik govora</p><div class="chips" id="langChips"></div></div>
     <div class="grp"><p class="gl">Model</p><div class="mchips" id="modelChips"></div></div>
+    <p class="mhint" id="mhint" hidden></p>
     <div class="grp"><p class="gl">Titlovi</p>
       <div class="nums">
         <div class="fld"><label for="words">Riječi po titlu</label>
@@ -343,6 +380,12 @@
         <div class="fld"><label for="fps">Poravnanje na kadar</label>
           <div class="sel"><select id="fps"><option value="">Isključeno</option><option value="24">24 fps</option><option value="25">25 fps (PAL)</option><option value="30">30 fps</option><option value="50">50 fps</option><option value="60">60 fps</option></select></div>
           <p class="hint">početak i kraj tačno na kadar u Premiereu</p></div>
+        <div class="fld"><label for="spk">Govornici</label>
+          <div class="sel"><select id="spk"><option value="auto">Automatski</option><option value="0">Isključeno</option><option value="2">2 osobe</option><option value="3">3 osobe</option><option value="4">4 osobe</option></select></div>
+          <p class="hint">označi ko govori (samo na stranici, ne ide u SRT)</p></div>
+        <div class="fld"><label for="qual">Kvalitet</label>
+          <div class="sel"><select id="qual"><option value="1">Brzo</option><option value="3">Bolje (sporije)</option></select></div>
+          <p class="hint">„Bolje“ proba više varijanti rečenice; tačnije, ali sporije</p></div>
       </div>
     </div>
     <select id="lang" hidden><option value="bosnian">Bosanski</option><option value="serbian">Srpski</option><option value="croatian">Hrvatski</option><option value="english">Engleski</option><option value="">Automatski</option></select>
@@ -375,6 +418,16 @@
     <div class="prog" id="bar" hidden><div class="flakes" id="flakes"></div></div>
     <p id="status"></p>
     <button class="primary" id="dlMain" hidden style="margin-top:10px">⬇ Preuzmi SRT</button>
+    <div class="batch" id="batchCard" hidden>
+      <div class="bh"><b id="btitle">Red čekanja</b><span class="hint" id="bsum"></span></div>
+      <div id="blist"></div>
+      <div class="bf">
+        <div class="sel"><select id="bfmt" aria-label="Format"><option value="srt">SRT</option><option value="vtt">VTT</option><option value="txt">TXT</option><option value="ass">ASS</option></select></div>
+        <button type="button" class="primary" id="bzip" disabled>⬇ Preuzmi sve (ZIP)</button>
+        <button type="button" id="bstop" hidden>Zaustavi poslije ovog fajla</button>
+        <button type="button" id="bclear">Očisti red</button>
+      </div>
+    </div>
   </div>
 
   <div class="card" id="histCard" hidden>
@@ -397,7 +450,8 @@
     <div class="statrow" id="statrow"></div>
     <div class="row tools">
       <button id="undo" disabled>↶ Poništi</button><button id="redo" disabled>↷ Ponovi</button>
-      <button id="fix">Ispravi riječ…</button><button id="reset" disabled>Vrati automatski</button>
+      <button type="button" id="spkBtn" hidden>Govornici…</button>
+        <button id="fix">Ispravi riječ…</button><button id="reset" disabled>Vrati automatski</button>
       <span class="hint">Klikni riječ = označi i slušaj · dvoklik = uredi titl · riječ možeš označiti i u običnom tekstu</span>
     </div>
     <div class="names" id="names"></div>
@@ -471,6 +525,11 @@ import { pipeline, env } from "https://cdn.jsdelivr.net/npm/@huggingface/transfo
 
 env.allowLocalModels = false;
 env.useBrowserCache = true;
+let THREADS = 1;
+try {                                   // višenitni wasm radi samo kad je stranica "cross-origin isolated" (vidi coi-sw.js)
+  THREADS = self.crossOriginIsolated ? Math.max(1, Math.min(8, (self.navigator.hardwareConcurrency || 4) - 1)) : 1;
+  env.backends.onnx.wasm.numThreads = THREADS;
+} catch {}
 
 const MODELS = {
   tiny:  ["onnx-community/whisper-tiny_timestamped",  "onnx-community/whisper-tiny"],
@@ -480,6 +539,38 @@ const MODELS = {
 };
 
 let asr = null, loadedKey = "";
+
+// ćirilica -> latinica (srpski model često vraća ćirilicu)
+const CYR = { а:"a",б:"b",в:"v",г:"g",д:"d",ђ:"đ",е:"e",ж:"ž",з:"z",и:"i",ј:"j",к:"k",л:"l",љ:"lj",м:"m",н:"n",њ:"nj",о:"o",п:"p",р:"r",с:"s",т:"t",ћ:"ć",у:"u",ф:"f",х:"h",ц:"c",ч:"č",џ:"dž",ш:"š" };
+function toLat(t) {
+  return t.replace(/[\u0400-\u04FF]/g, ch => {
+    const low = ch.toLowerCase(), m = CYR[low];
+    if (m === undefined) return ch;
+    return ch === low ? m : m[0].toUpperCase() + m.slice(1);
+  });
+}
+// Whisper u tišini ponekad "izmisli" tekst koji ne postoji u snimku
+const HALLU = /amara\.org|titlovi|prijevod|prevod|pretplat|subscribe|thanks for watching|www\.|\.com\b/i;
+function cleanBrackets(words) {          // [Muzika], (aplauz), ♪
+  const out = []; let skip = false;
+  for (const w of words) {
+    const t = w[2].trim();
+    if (skip) { if (/[\])]$/.test(t)) skip = false; continue; }
+    if (/^[♪♫*]+$/.test(t)) continue;
+    if (/^[\[(]/.test(t)) { if (!/[\])]$/.test(t)) skip = true; continue; }
+    out.push(w);
+  }
+  return out;
+}
+function collapseLoops(words) {          // "da da da da da da ..." -> najviše 3
+  const out = []; let run = 0, prev = "";
+  for (const w of words) {
+    const k = w[2].toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    if (k && k === prev) run++; else { run = 1; prev = k; }
+    if (run <= 3) out.push(w);
+  }
+  return out;
+}
 const say = (type, data = {}) => self.postMessage({ type, ...data });
 
 async function gpuOk() {
@@ -517,8 +608,8 @@ async function load(model, device) {
   throw lastErr || new Error("Model se nije mogao učitati");
 }
 
-function toWords(out, wordLevel, duration) {
-  const chunks = out.chunks || [];
+function toWords(out, wordLevel, duration, lat) {
+  const chunks = (out.chunks || []).map(c => lat ? { ...c, text: toLat(c.text || "") } : c);
   const words = [];
   if (wordLevel) {
     for (const c of chunks) {
@@ -540,45 +631,201 @@ function toWords(out, wordLevel, duration) {
   return words;
 }
 
+// ===== prepoznavanje govornika (bez modela: boja glasa + visina tona, grupisanje k-means) =====
+function fft512(re, im) {
+  const n = 512;
+  for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+    for (let i = 0; i < n; i += len) {
+      let cr = 1, ci = 0;
+      for (let k = 0; k < len / 2; k++) {
+        const a = i + k, b = a + len / 2, tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+        const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr;
+      }
+    }
+  }
+}
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function kmeans(X, k, restarts = 8) {
+  const n = X.length, d = X[0].length, R = rng(12345);
+  let best = null;
+  for (let r = 0; r < restarts; r++) {
+    const C = [X[Math.floor(R() * n)].slice()];
+    while (C.length < k) {                                   // k-means++
+      const dist = X.map(x => Math.min(...C.map(c => { let s = 0; for (let j = 0; j < d; j++) { const t = x[j] - c[j]; s += t * t; } return s; })));
+      let tot = dist.reduce((a, b) => a + b, 0), pick = R() * tot, idx = 0;
+      for (; idx < n - 1; idx++) { pick -= dist[idx]; if (pick <= 0) break; }
+      C.push(X[idx].slice());
+    }
+    let lab = new Array(n).fill(0), inertia = 0;
+    for (let it = 0; it < 40; it++) {
+      let changed = false; inertia = 0;
+      for (let i = 0; i < n; i++) {
+        let bi = 0, bd = 1e30;
+        for (let c = 0; c < k; c++) { let s = 0; for (let j = 0; j < d; j++) { const t = X[i][j] - C[c][j]; s += t * t; } if (s < bd) { bd = s; bi = c; } }
+        if (lab[i] !== bi) { lab[i] = bi; changed = true; } inertia += bd;
+      }
+      const sum = C.map(() => new Array(d).fill(0)), cnt = new Array(k).fill(0);
+      for (let i = 0; i < n; i++) { cnt[lab[i]]++; for (let j = 0; j < d; j++) sum[lab[i]][j] += X[i][j]; }
+      for (let c = 0; c < k; c++) if (cnt[c]) for (let j = 0; j < d; j++) C[c][j] = sum[c][j] / cnt[c];
+      if (!changed) break;
+    }
+    if (!best || inertia < best.inertia) best = { lab: lab.slice(), inertia, C };
+  }
+  return best;
+}
+function silhouette(X, lab, k) {
+  const n = X.length, step = Math.max(1, Math.floor(n / 500)), idx = []; for (let i = 0; i < n; i += step) idx.push(i);
+  let tot = 0;
+  for (const i of idx) {
+    const ds = new Array(k).fill(0), cn = new Array(k).fill(0);
+    for (const j of idx) { if (j === i) continue; let s = 0; for (let q = 0; q < X[i].length; q++) { const t = X[i][q] - X[j][q]; s += t * t; } ds[lab[j]] += Math.sqrt(s); cn[lab[j]]++; }
+    const a = cn[lab[i]] ? ds[lab[i]] / cn[lab[i]] : 0; let b = 1e30;
+    for (let c = 0; c < k; c++) if (c !== lab[i] && cn[c]) b = Math.min(b, ds[c] / cn[c]);
+    if (b < 1e29) tot += (b - a) / Math.max(a, b, 1e-9);
+  }
+  return tot / idx.length;
+}
+const SILMIN = 0.2;
+function diarize(audio, words, setting) {
+  const SR = 16000, H = 512, NB = 24, HOP = 0.75, WINS = 1.5;
+  if (!setting || setting === "0" || !words.length) return null;
+  const dur = audio.length / SR, F = Math.floor((audio.length - 512) / H);
+  if (F < 40) return null;
+  const mask = new Uint8Array(F);
+  for (const w of words) { const a = Math.max(0, Math.floor((w[0] - 0.03) * SR / H)), b = Math.min(F - 1, Math.ceil((w[1] + 0.03) * SR / H)); for (let f = a; f <= b; f++) mask[f] = 1; }
+  // mel filteri 100-7000 Hz
+  const mel = x => 2595 * Math.log10(1 + x / 700), imel = m => 700 * (Math.pow(10, m / 2595) - 1);
+  const pts = []; for (let i = 0; i < NB + 2; i++) pts.push(imel(mel(100) + (mel(7000) - mel(100)) * i / (NB + 1)));
+  const bins = pts.map(f => f / (SR / 2) * 256);
+  const hann = new Float32Array(512); for (let i = 0; i < 512; i++) hann[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / 511);
+  const feat = new Float32Array(F * NB), en = new Float32Array(F), f0 = new Float32Array(F).fill(NaN);
+  const re = new Float32Array(512), im = new Float32Array(512);
+  // decimacija 4x za visinu tona
+  const dn = Math.floor(audio.length / 4), dec = new Float32Array(dn);
+  for (let i = 0; i < dn; i++) dec[i] = (audio[4 * i] + audio[4 * i + 1] + audio[4 * i + 2] + audio[4 * i + 3]) / 4;
+  for (let f = 0; f < F; f++) {
+    if (!mask[f]) continue;
+    const o = f * H; let e = 0;
+    for (let i = 0; i < 512; i++) { const v = audio[o + i]; e += v * v; re[i] = v * hann[i]; im[i] = 0; }
+    en[f] = e;
+    if (e < 1e-6) { mask[f] = 0; continue; }
+    fft512(re, im);
+    for (let b = 0; b < NB; b++) {
+      const l = bins[b], c = bins[b + 1], r = bins[b + 2]; let sum = 0;
+      for (let k = Math.ceil(l); k <= Math.floor(r); k++) { const wgt = k <= c ? (k - l) / Math.max(1e-9, c - l) : (r - k) / Math.max(1e-9, r - c); sum += wgt * (re[k] * re[k] + im[k] * im[k]); }
+      feat[f * NB + b] = Math.log(sum + 1e-9);
+    }
+    // visina tona: autokorelacija na 4 kHz, okvir 256 uzoraka, lag 10..57 (70-400 Hz)
+    const c0 = Math.floor((o + 256) / 4) - 128;
+    if (c0 >= 0 && c0 + 256 + 60 < dn) {
+      let e0 = 0; for (let i = 0; i < 256; i++) e0 += dec[c0 + i] * dec[c0 + i];
+      if (e0 > 1e-7) {
+        let bestR = 0, bestL = 0;
+        for (let l = 10; l <= 57; l++) { let a = 0, e1 = 0; for (let i = 0; i < 256; i++) { a += dec[c0 + i] * dec[c0 + i + l]; e1 += dec[c0 + i + l] * dec[c0 + i + l]; } const r = a / Math.sqrt(e0 * e1 + 1e-12); if (r > bestR) { bestR = r; bestL = l; } }
+        if (bestR > 0.45) f0[f] = Math.log2(4000 / bestL);
+      }
+    }
+  }
+  // prozori od 1.5 s sa korakom 0.75 s
+  const nW = Math.ceil(dur / HOP), fW = Math.round(WINS * SR / H), fH = Math.round(HOP * SR / H);
+  const vecs = [], widx = [];
+  for (let m = 0; m < nW; m++) {
+    const a = m * fH, b = Math.min(F, a + fW), fr = [];
+    for (let f = a; f < b; f++) if (mask[f]) fr.push(f);
+    if (fr.length < 10) continue;
+    const es = fr.map(f => en[f]).sort((x, y) => x - y), med = es[Math.floor(es.length / 2)], loud = fr.filter(f => en[f] >= med);
+    if (loud.length < 5) continue;
+    const v = new Array(NB + 1).fill(0);
+    for (const f of loud) for (let q = 0; q < NB; q++) v[q] += feat[f * NB + q] / loud.length;
+    const ps = loud.map(f => f0[f]).filter(x => !Number.isNaN(x)).sort((x, y) => x - y);
+    v[NB] = ps.length >= 3 ? ps[Math.floor(ps.length / 2)] : NaN;
+    vecs.push(v); widx.push(m);
+  }
+  if (vecs.length < 6) return null;
+  const pv = vecs.map(v => v[NB]).filter(x => !Number.isNaN(x)).sort((x, y) => x - y), pmed = pv.length ? pv[Math.floor(pv.length / 2)] : 0;
+  vecs.forEach(v => { if (Number.isNaN(v[NB])) v[NB] = pmed; });
+  const D = NB + 1, mean = new Array(D).fill(0), sd = new Array(D).fill(0);
+  vecs.forEach(v => v.forEach((x, j) => mean[j] += x / vecs.length));
+  vecs.forEach(v => v.forEach((x, j) => sd[j] += (x - mean[j]) ** 2 / vecs.length));
+  const X = vecs.map(v => v.map((x, j) => (x - mean[j]) / (Math.sqrt(sd[j]) + 1e-6) * (j === NB ? 4 : 1)));
+  let k = 0, fit = null, silv = null;
+  if (setting === "auto") {
+    const f2 = kmeans(X, 2), sil = silhouette(X, f2.lab, 2), share = Math.min(...[0, 1].map(c => f2.lab.filter(x => x === c).length)) / X.length;
+    silv = sil; if (sil >= SILMIN && share >= 0.12) { k = 2; fit = f2; }
+  } else { k = Math.max(1, Math.min(6, parseInt(setting) || 2)); if (k > 1) fit = kmeans(X, k); }
+  if (k < 2 || !fit) return { hop: HOP, win: WINS, labels: new Array(nW).fill(0), k: 1, sil: silv };
+  const raw = new Array(nW).fill(-1); widx.forEach((m, i) => { raw[m] = fit.lab[i]; });
+  // glađenje: medijan susjeda, popuna rupa
+  let lab = raw.slice();
+  for (let m = 0; m < nW; m++) { if (raw[m] < 0) continue; const nb = [raw[m - 1], raw[m], raw[m + 1]].filter(x => x !== undefined && x >= 0), cnt = {}; nb.forEach(x => cnt[x] = (cnt[x] || 0) + 1); lab[m] = +Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x])[0]; }
+  // redoslijed po prvom pojavljivanju
+  const order = []; lab.forEach(x => { if (x >= 0 && !order.includes(x)) order.push(x); });
+  lab = lab.map(x => x < 0 ? -1 : order.indexOf(x));
+  return { hop: HOP, win: WINS, labels: lab, k: order.length, sil: silv };
+}
+
 self.onmessage = async ev => {
-  const { audio, model, language, device } = ev.data;
+  const { audio, model, language, device, resume, speakers } = ev.data;
+  let beams = ev.data.beams || 1;
   try {
     const info = await load(model, device);
+    say("info", { threads: info.dev === "wasm" ? THREADS : 0, dev: info.dev });
     const SR = 16000, WIN = 30, STEP = 26, EDGE = 2;     // prozori od 30 s, preklop 4 s
     const duration = audio.length / SR;
     const starts = [];
     for (let a = 0; a === 0 || a + EDGE + 1 < duration; a += STEP) starts.push(a);
     const base = { task: "transcribe" };
     if (language) base.language = language;
-    const words = [];
-    let wordLevel = true, t0 = Date.now(), worked = 0;
-    for (let k = 0; k < starts.length; k++) {
+    const lat = ["bosnian", "serbian", "croatian"].includes(language);
+    let words = [], startK = 0;
+    if (resume && resume.k > 0 && resume.n === starts.length && Array.isArray(resume.words)) { startK = resume.k; words = resume.words.slice(); }
+    let wordLevel = true, t0 = Date.now();
+    for (let k = startK; k < starts.length; k++) {
       const a = starts[k];
-      const chunk = audio.subarray(Math.floor(a * SR), Math.min(audio.length, Math.floor((a + WIN) * SR)));
+      let chunk = audio.subarray(Math.floor(a * SR), Math.min(audio.length, Math.floor((a + WIN) * SR)));
       const lo = k === 0 ? 0 : EDGE, hi = k === starts.length - 1 ? WIN + 1 : WIN - EDGE;
-      let rms = 0;
-      for (let i = 0; i < chunk.length; i += 8) rms += chunk[i] * chunk[i];
+      let rms = 0, peak = 0;
+      for (let i = 0; i < chunk.length; i += 8) { const v = chunk[i]; rms += v * v; const av = v < 0 ? -v : v; if (av > peak) peak = av; }
       rms = Math.sqrt(rms / Math.max(1, chunk.length / 8));
-      if (rms >= 0.003) {                                  // tišinu preskačemo (brže i bez izmišljenog teksta)
+      const added = [];
+      if (rms >= 0.0015) {                                 // tišinu preskačemo (brže i bez izmišljenog teksta)
+        {                                                  // visokopropusni filter (briše brujanje/tutnjavu ispod 70 Hz) + pojačanje tihih snimaka
+          const g = peak > 0.004 && peak < 0.25 ? Math.min(8, 0.6 / peak) : 1, c2 = new Float32Array(chunk.length), al = 0.9726;
+          let py = 0, px = 0;
+          for (let i = 0; i < chunk.length; i++) { const x = chunk[i]; py = al * (py + x - px); px = x; c2[i] = py * g; }
+          chunk = c2;
+        }
         say("status", { text: `Transkribujem dio ${k + 1} od ${starts.length}…`, value: k / starts.length });
         let out;
-        try {
-          out = await asr(chunk, { ...base, return_timestamps: wordLevel ? "word" : true });
-        } catch (e) {
-          if (!wordLevel) throw e;
-          console.warn("Vrijeme po riječima nije dostupno, koristim segmente", e);
-          wordLevel = false;
-          out = await asr(chunk, { ...base, return_timestamps: true });
-        }
-        for (const w of toWords(out, wordLevel, WIN)) {
-          if (w[0] >= lo && w[0] < hi) words.push([w[0] + a, w[1] + a, w[2]]);
-        }
-        worked++;
+        const run = async () => {
+          const kw = beams > 1 ? { ...base, num_beams: beams } : base;
+          try { return await asr(chunk, { ...kw, return_timestamps: wordLevel ? "word" : true }); }
+          catch (e) {
+            if (beams > 1) { console.warn("Beam search nije dostupan, koristim brzi način", e); beams = 1; return run(); }
+            if (!wordLevel) throw e;
+            console.warn("Vrijeme po riječima nije dostupno, koristim segmente", e);
+            wordLevel = false;
+            return await asr(chunk, { ...base, return_timestamps: true });
+          }
+        };
+        out = await run();
+        let ws = cleanBrackets(toWords(out, wordLevel, WIN, lat));
+        const txt = ws.map(w => w[2]).join(" ");
+        if (ws.length <= 14 && HALLU.test(txt)) ws = [];
+        for (const w of ws) if (w[0] >= lo && w[0] < hi) added.push([w[0] + a, w[1] + a, w[2]]);
       }
-      const el = (Date.now() - t0) / 1000, frac = (k + 1) / starts.length;
-      say("progress", { value: Math.min(frac, 0.99), eta: frac < 1 ? el / frac - el : 0, text: `Transkribujem dio ${k + 1} od ${starts.length}…` });
+      words.push(...added);
+      say("partial", { k: k + 1, n: starts.length, add: added });
+      const done = k + 1 - startK, tot = starts.length - startK, el = (Date.now() - t0) / 1000, frac = (k + 1) / starts.length;
+      say("progress", { value: Math.min(frac, 0.99), eta: done < tot ? el / done * (tot - done) : 0, text: `Transkribujem dio ${k + 1} od ${starts.length}…` });
     }
-    say("done", { words, wordLevel, model: info.id, device: info.dev });
+    const fin = collapseLoops(words);
+    let spk = null;
+    try { say("status", { text: "Prepoznajem govornike…" }); spk = diarize(audio, fin, speakers); } catch (e) { console.warn("Govornici nisu prepoznati", e); }
+    say("done", { words: fin, wordLevel, model: info.id, device: info.dev, spk });
   } catch (e) {
     say("error", { message: String(e && e.message || e) });
   }
@@ -651,28 +898,56 @@ function applyRules(words, rules) {
   return out;
 }
 
+const ENCL = new Set("se je su sam si smo ste će ću ćeš ćemo ćete bi bih bismo biste li bio bila bilo".split(" "));
+const CONJ = new Set("i ali ili pa te jer da što kad kada dok ako iako koji koja koje gdje kako".split(" "));
 function groupWords(words, o) {
-  const { perSegment = 3, fillGap = 0.5, weak = new Set(), minLastLen = 2,
+  const { perSegment: P = 3, fillGap = 0.5, weak = new Set(), minLastLen = 2,
           breakSentence = true, pauseBreak = 0, minDuration = 0 } = o;
   words = words.filter(w => w[2]);
   const n = words.length;
   const sent = words.map(w => !!w[3]);
   const naturalEnd = k => (breakSentence && sent[k]) ||
     (k + 1 < n && pauseBreak > 0 && words[k + 1][0] - words[k][1] >= pauseBreak);
-  const segs = [];
-  let i = 0;
-  while (i < n) {
-    let end = Math.min(i + perSegment, n);
-    for (let k = i; k < end - 1; k++) if (naturalEnd(k)) { end = k + 1; break; }
-    if (perSegment > 1) {
-      while (end < n && end - i > 1 && !naturalEnd(end - 1) && isWeak(words[end - 1][2], weak, minLastLen)) end--;
-      if (end - i === 1) {
-        while (end < n && end - i < perSegment + 1 && !naturalEnd(end - 1) && isWeak(words[end - 1][2], weak, minLastLen)) end++;
-      }
+  const nw = words.map(w => norm(w[2]));
+  const isW = k => isWeak(words[k][2], weak, minLastLen);
+  // Optimalno dijeljenje (dinamičko programiranje): titl ima najviše P riječi,
+  // a cijena kažnjava slabu završnu riječ, enklitiku na početku, usamljenu riječ i lomove usred fraze.
+  const cost = (i, j) => {
+    const L = j - i, last = j - 1;
+    let c = L < P ? 0.55 * (P - L) * (P - L) : 0;
+    const nat = naturalEnd(last) || j >= n;
+    if (!nat && isW(last)) c += 5;
+    if (i > 0 && !naturalEnd(i - 1) && ENCL.has(nw[i])) c += 1.2;
+    if (L === 1 && P >= 3 && !nat) c += 2;
+    if (j < n) {
+      const gap = words[j][0] - words[last][1];
+      if (gap >= 0.25) c -= 0.9;
+      if (/[,;:]$/.test(words[last][2])) c -= 0.7;
+      if (CONJ.has(nw[j])) c -= 0.5;
     }
-    const chunk = words.slice(i, end);
+    const dur = words[last][1] - words[i][0];
+    if (dur > 4) c += dur - 4;
+    return c;
+  };
+  const INF = 1e9, dp = new Array(n + 1).fill(INF), from = new Array(n + 1).fill(0);
+  dp[0] = 0;
+  for (let i = 0; i < n; i++) {
+    if (dp[i] >= INF) continue;
+    for (let L = 1; L <= P && i + L <= n; L++) {
+      const j = i + L;
+      if (L > 1 && naturalEnd(j - 2)) break;           // ne prelazi kraj rečenice / pauzu
+      const v = dp[i] + cost(i, j);
+      if (v < dp[j]) { dp[j] = v; from[j] = i; }
+    }
+  }
+  const cuts = []; for (let j = n; j > 0; j = from[j]) cuts.push(j);
+  cuts.reverse();
+  const segs = [];
+  let st = 0;
+  for (const j of cuts) {
+    const chunk = words.slice(st, j);
     segs.push([chunk[0][0], chunk[chunk.length - 1][1], chunk.map(c => c[2]).join(" ")]);
-    i = end;
+    st = j;
   }
   for (let j = 0; j < segs.length - 1; j++) {
     const gap = segs[j + 1][0] - segs[j][1];
@@ -764,7 +1039,7 @@ let peaks = null, wprog = -1, curFile = null, curHist = null, hasAudio = false;
 let dur = 1, eta = 0, words = null, fileName = "titlovi", audio = null, busy = false;
 
 $("weak").value = C.DEFAULT_WEAK;
-const SAVE = ["lang","model","words","minlast","weak","dict","fps"], CHK = ["sent","dedupe","punct","upper","auto","snd","conf","tick","notif"];
+const SAVE = ["lang","model","words","minlast","weak","dict","fps","spk","qual"], CHK = ["sent","dedupe","punct","upper","auto","snd","conf","tick","notif"];
 try {
   const s = JSON.parse(localStorage.getItem("fara") || "{}");
   SAVE.forEach(k => { if (s[k] != null && s[k] !== "") $(k).value = s[k]; });
@@ -777,13 +1052,14 @@ $("model").querySelector('[value=turbo]').disabled = true;
 $("devhint").textContent = "Provjeravam grafičku karticu…";
 (async () => {
   try { hasGpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch { hasGpu = false; }
-  $("devhint").textContent = hasGpu ? "WebGPU je dostupan (brže)." : "Radi na procesoru (sporije, ali radi).";
+  $("devhint").textContent = hasGpu ? "WebGPU je dostupan (brže)." : "Radi na procesoru!";
   $("model").querySelector('[value=turbo]').disabled = !hasGpu;
   if (!hasGpu && $("model").value === "turbo") $("model").value = "small";
   syncSegs();
 })();
 
-function status(t, err = false) { $("status").textContent = t; $("status").className = err ? "err" : ""; }
+let batch = null, batchHook = null, ckpt = null;
+function status(t, err = false) { if (t && !err && batch && batch.run) { const i = batch.items.findIndex(x => x.st === "work") + 1; t = `Fajl ${i}/${batch.items.length} · ` + t; } $("status").textContent = t; $("status").className = err ? "err" : ""; }
 const mb = b => (b / 1048576).toFixed(0);
 
 // ---- fajl ----
@@ -793,11 +1069,13 @@ const hasFiles = e => e.dataTransfer && [...e.dataTransfer.types].includes("File
 addEventListener("dragenter", e => { if (!hasFiles(e)) return; e.preventDefault(); if (!dc++) drop.scrollIntoView({ block: "nearest", behavior: "smooth" }); drop.classList.add("over"); });
 addEventListener("dragover", e => { if (hasFiles(e)) e.preventDefault(); });
 addEventListener("dragleave", () => { dc = Math.max(0, dc - 1); if (!dc) drop.classList.remove("over"); });
-addEventListener("drop", e => { if (!hasFiles(e)) return; e.preventDefault(); dc = 0; drop.classList.remove("over"); const f = e.dataTransfer.files[0]; if (f) (/\.(srt|vtt)$/i.test(f.name) ? importFile(f) : pick(f)); });
-$("file").onchange = e => { const f = e.target.files[0]; if (f) pick(f); e.target.value = ""; };
+addEventListener("drop", e => { if (!hasFiles(e)) return; e.preventDefault(); dc = 0; drop.classList.remove("over"); takeFiles(e.dataTransfer.files); });
+$("file").onchange = e => { takeFiles(e.target.files); e.target.value = ""; };
 
-async function pick(f) {
+async function pick(f, fromBatch) {
   if (busy) return;
+  spkData = null; spkOv = {}; spkNames = [];
+  if (!fromBatch && batch) { batch = null; renderBatch(); $("go").textContent = "Transkribuj"; }
   fileName = f.name.replace(/\.[^.]+$/, "") || "titlovi"; fileRules = ""; selWord = ""; curFile = f; curHist = null; namesOK = false; noAuto = false; peaks = null; wprog = -1; dirty = true; hasAudio = false; document.body.classList.remove("noaudio");
   $("dropTitle").textContent = f.name;
   $("dropSub").textContent = `${mb(f.size)} MB · čitam zvuk…`;
@@ -833,32 +1111,53 @@ worker.onmessage = ev => {
   if (m.type === "status") { status(m.text); if (m.value != null) $("bar").value = m.value; }
   else if (m.type === "download") { $("bar").hidden = false; $("bar").value = m.total ? m.loaded / m.total : 0; status(`Skidam model… ${mb(m.loaded)} / ${mb(m.total)} MB`); }
   else if (m.type === "progress") { $("bar").hidden = false; $("bar").value = m.value; eta = m.eta || 0; status(`${m.text} ${Math.round(m.value * 100)}%` + (eta > 1 ? ` · još oko ${Math.ceil(eta / 60) > 1 ? Math.ceil(eta / 60) + " min" : Math.ceil(eta) + " s"}` : "")); }
+  else if (m.type === "info") { $("devhint").textContent = m.dev === "webgpu" ? "Radi na grafičkoj kartici (brzo)." : (m.threads > 1 ? `Radi na procesoru, ${m.threads} niti.` : "Radi na procesoru, jedna nit (sporije). Vidi README: coi-sw.js."); }
+  else if (m.type === "partial") {
+    if (ckpt) { ckpt.k = m.k; ckpt.n = m.n; ckpt.words.push(...m.add); ckptSave(); }
+  }
   else if (m.type === "done") {
     busy = false; stopTimer(); $("go").disabled = false; $("bar").hidden = true;
-    words = m.words; edited = false; undoSt = []; redoSt = []; fileRules = ""; selWord = "";
-    if (!words.length) { status("Nije prepoznat govor u ovom fajlu.", true); return; }
+    words = m.words; edited = false; undoSt = []; redoSt = []; fileRules = ""; selWord = ""; spkData = m.spk || null; spkOv = {}; spkNames = []; ckptClear(); markCached();
+    const inBatch = !!batchHook;
+    if (!words.length) { status("Nije prepoznat govor u ovom fajlu.", true); $("logo").classList.remove("busy"); if (batchHook) batchHook({ ok: false, msg: "nije prepoznat govor" }); return; }
     status(m.wordLevel ? "Gotovo." : "Gotovo (ovaj model nema vrijeme po riječima, pa je vrijeme procijenjeno).");
     render();
-    namesOK = true; noAuto = false; refresh(); setMascot("done", "Gotovo! Titlovi su spremni 🎉"); playDone(); confetti(); notifyDone(); $("logo").classList.remove("busy"); wprog = -1; dirty = true;
+    namesOK = true; noAuto = false; refresh(); $("logo").classList.remove("busy"); wprog = -1; dirty = true;
+    if (!inBatch) { setMascot("done", "Gotovo! Titlovi su spremni 🎉"); playDone(); confetti(); notifyDone(); }
     curHist = Date.now(); histSave(true);
     $("dlMain").hidden = false;
+    if (inBatch) { batchHook({ ok: true }); return; }
     if ($("auto").checked) download("srt");
   } else if (m.type === "error") {
     busy = false; stopTimer(); $("go").disabled = false; $("bar").hidden = true;
-    status("Greška: " + m.message, true); playErr(); setMascot("sad", "Ups… nešto je pošlo po zlu."); document.title = "Fara Transcribe"; $("logo").classList.remove("busy"); wprog = -1; dirty = true;
+    status("Greška: " + m.message + (ckpt && ckpt.k > 0 ? " Već obrađeni dio je sačuvan: klikni Transkribuj pa „Nastavi“." : ""), true); if (!batchHook) { playErr(); setMascot("sad", "Ups… nešto je pošlo po zlu."); } document.title = "Fara Transcribe"; $("logo").classList.remove("busy"); wprog = -1; dirty = true;
+    if (batchHook) batchHook({ ok: false, msg: m.message });
   }
 };
-worker.onerror = e => { busy = false; $("go").disabled = false; status("Ne mogu učitati Whisper biblioteku (provjeri internet ili probaj Chrome/Edge). " + (e.message || ""), true); };
+worker.onerror = e => { busy = false; $("go").disabled = false; if (batchHook) batchHook({ ok: false, msg: "biblioteka nije učitana" }); status("Ne mogu učitati Whisper biblioteku (provjeri internet ili probaj Chrome/Edge). " + (e.message || ""), true); };
 
 let timer = null;
 function startTimer() { const t0 = Date.now(); clearInterval(timer); timer = setInterval(() => { $("elapsed").textContent = "Prošlo: " + Math.floor((Date.now() - t0) / 60000) + ":" + String(Math.floor((Date.now() - t0) / 1000) % 60).padStart(2, "0"); }, 500); }
 function stopTimer() { clearInterval(timer); $("elapsed").textContent = ""; }
+function ckptSig() { return curFile ? [curFile.name, curFile.size, curFile.lastModified, $("model").value, $("lang").value, Math.round(dur)].join("|") : ""; }
+function ckptSave() { try { localStorage.setItem("faraCkpt", JSON.stringify(ckpt)); } catch {} }
+function ckptClear() { ckpt = null; try { localStorage.removeItem("faraCkpt"); } catch {} }
+function ckptLoad() { try { const c = JSON.parse(localStorage.getItem("faraCkpt") || "null"); return c && c.sig === ckptSig() && c.k > 0 && c.words ? c : null; } catch { return null; } }
 $("go").onclick = () => {
+  if (batch && !batch.run && batch.items.some(i => i.st !== "done")) return runBatch();
   if (!audio || busy) return;
+  let resume = null;
+  { const c = ckptLoad();
+    if (c) {
+      const pct = c.n ? Math.round(c.k / c.n * 100) : 0;
+      if (batch && batch.run || confirm(`Za ovaj fajl postoji nedovršena transkripcija (${pct}% gotovo).\n\nOK = nastavi od tog mjesta\nOtkaži = kreni ispočetka`)) resume = { k: c.k, n: c.n, words: c.words };
+    }
+    ckpt = resume ? { sig: ckptSig(), k: resume.k, n: resume.n, words: resume.words.slice() } : { sig: ckptSig(), k: 0, n: 0, words: [] };
+  }
   busy = true; $("go").disabled = true; $("result").hidden = true; $("dlMain").hidden = true; $("bar").value = 0; $("bar").hidden = false;
   status("Pokrećem…"); save(); startTimer(); ensureAudio(); $("logo").classList.add("busy"); mLast = ""; setMascot("work", "Radim… 0%");
   if ($("notif").checked && "Notification" in window && Notification.permission === "default") try { Notification.requestPermission(); } catch {}
-  worker.postMessage({ audio, model: $("model").value, language: $("lang").value || null, device: hasGpu ? "webgpu" : "wasm" });
+  worker.postMessage({ audio, model: $("model").value, language: $("lang").value || null, device: hasGpu ? "webgpu" : "wasm", resume, speakers: $("spk").value, beams: $("qual") ? +$("qual").value : 1 });
 };
 
 // ---- titlovi ----
@@ -867,6 +1166,20 @@ function opts() {
   return { perSegment: Math.round(num("words", 3, 1, 8)), minLastLen: Math.round(num("minlast", 3, 1, 6)),
     breakSentence: $("sent").checked, pauseBreak: 0.6, minDuration: 0.4, dedupe: $("dedupe").checked,
     stripPunct: $("punct").checked, upper: $("upper").checked, weak: $("weak").value, dictionary: $("dict").value };
+}
+let spkData = null, spkOv = {}, spkNames = [];
+const SPC = ["var(--accent)", "#4cc9f0", "#ffd166", "#95d5b2", "#f28482", "#c77dff"];
+const spkName = l => spkNames[l] || "Osoba " + (l + 1);
+function spkOf(i) {
+  if (!spkData || spkData.k < 2) return -1;
+  const s = segs[i], key = Math.round(s[0] * 100);
+  if (spkOv[key] != null) return spkOv[key];
+  const { hop, win, labels } = spkData, w = [];
+  const a = Math.max(0, Math.floor((s[0] - win) / hop)), b = Math.min(labels.length - 1, Math.floor(s[1] / hop));
+  for (let m = a; m <= b; m++) { const l = labels[m]; if (l < 0) continue; const ov = Math.min(s[1], m * hop + win) - Math.max(s[0], m * hop); if (ov > 0) w[l] = (w[l] || 0) + ov; }
+  let best = -1, bv = 0; w.forEach((v, l) => { if (v > bv) { bv = v; best = l; } });
+  if (best < 0) { for (let m = Math.min(labels.length - 1, Math.floor(s[0] / hop)); m >= 0; m--) if (labels[m] >= 0) return labels[m]; return 0; }
+  return best;
 }
 let noAuto = false, fileRules = "", selWord = "", segs = [], edited = false, undoSt = [], redoSt = [], stopAt = null, raf = 0, activeIdx = -1;
 const clone = a => a.map(s => [s[0], s[1], s[2]]);
@@ -910,14 +1223,17 @@ function refresh() {
   list.textContent = "";
   segs.forEach((s, i) => {
     const r = document.createElement("div"); r.className = "seg"; r.dataset.i = i;
-    for (const [c, t] of [["n", i + 1], ["tm", ts(s[0]) + " → " + ts(s[1])], ["tx", s[2]]]) {
+    const who = spkOf(i);
+    for (const [c, t] of [["n", i + 1], ["tm", ts(s[0]) + " → " + ts(s[1])], ...(who >= 0 ? [["sp", spkName(who)]] : []), ["tx", s[2]]]) {
       const d = document.createElement("span"); d.className = c;
+      if (c === "sp") { d.style.setProperty("--sc", SPC[who % SPC.length]); d.title = "Klikni da promijeniš govornika, dvoklik za ime"; d.dataset.who = who; }
       if (c === "tx") t.split(" ").forEach((w, k) => { if (k) d.appendChild(document.createTextNode(" ")); const x = document.createElement("span"); x.className = "w"; x.textContent = w; d.appendChild(x); });
       else d.textContent = t;
       r.appendChild(d);
     }
     list.appendChild(r);
   });
+  list.classList.toggle("hasSpk", !!(spkData && spkData.k > 1)); $("spkBtn").hidden = !(spkData && spkData.k > 1);
   list.scrollTop = keep; activeIdx = -1; setSel(selWord); renderNames();
   $("srt").value = C.toSrt(outSegs());
   $("plain").value = plainText();
@@ -938,6 +1254,7 @@ function findSeg(t) { for (let i = 0; i < segs.length; i++) if (t >= segs[i][0] 
 function updateScreen(t) {
   const i = findSeg(t);
   $("cap").textContent = i >= 0 ? segs[i][2] : "";
+  { const w = i >= 0 ? spkOf(i) : -1; $("cap").dataset.who = w >= 0 ? spkName(w) : ""; if (w >= 0) $("cap").style.setProperty("--wc", SPC[w % SPC.length]); }
   $("tcur").textContent = clock(t);
   if (Math.abs(+$("seek").value - t) > 0.05) $("seek").value = t;
   if (i !== activeIdx) {
@@ -969,6 +1286,8 @@ function playSeg(i) {
 // --- klik = slušaj, dvoklik = uredi ---
 $("list").addEventListener("click", e => {
   const r = e.target.closest(".seg"); if (!r || e.target.closest("input")) return;
+  const spE = e.target.closest(".sp");
+  if (spE && spkData) { const i = +r.dataset.i, cur = spkOf(i); spkOv[Math.round(segs[i][0] * 100)] = (cur + 1) % spkData.k; refresh(); histDebounce(); return; }
   const w = e.target.closest(".w"); if (w) setSel(core(w.textContent));
   playSeg(+r.dataset.i);
 });
@@ -978,7 +1297,7 @@ function fromPlain() {
 }
 ["mouseup", "keyup"].forEach(ev => $("plain").addEventListener(ev, fromPlain));
 $("list").addEventListener("dblclick", e => {
-  const r = e.target.closest(".seg"); if (!r || e.target.closest("input")) return;
+  const r = e.target.closest(".seg"); if (!r || e.target.closest("input") || e.target.closest(".sp")) return;
   au.pause(); stopAt = null;
   const i = +r.dataset.i, tx = r.querySelector(".tx"), inp = document.createElement("input");
   inp.value = segs[i][2]; tx.textContent = ""; tx.appendChild(inp); inp.focus(); inp.select();
@@ -1319,9 +1638,11 @@ function histDebounce() { clearTimeout(histT); histT = setTimeout(() => histSave
 async function histSave(first) {
   try {
     if (!curHist || !words) return;
-    if (first) { curHasBlob = false; if (curFile && curFile.size <= 60e6) { try { await bPut(curHist, curFile); curHasBlob = true; } catch {} } }
-    await hPut({ id: curHist, name: fileName, ts: curHist, dur, words, edited, segs: edited ? clone(segs) : null, rules: fileRules, nseg: segs.length, blob: curHasBlob, imp: noAuto });
-    if (first) { const all = (await hAll()).sort((a, b) => b.ts - a.ts); for (const r of all.slice(10)) await hDel(r.id); }
+    const sk = spkData, so = { ...spkOv }, sn = spkNames.slice(), id = curHist, W = words, nm = fileName, d = dur, ed = edited, sg = edited ? clone(segs) : null, rl = fileRules, ns = segs.length, imp = noAuto, f = curFile;   // snimak stanja (u nizu fajlova se stanje brzo mijenja)
+    let hb = curHasBlob;
+    if (first) { hb = false; if (f && f.size <= 60e6) { try { await bPut(id, f); hb = true; } catch {} } if (id === curHist) curHasBlob = hb; }
+    await hPut({ id, name: nm, ts: id, dur: d, words: W, edited: ed, segs: sg, rules: rl, nseg: ns, blob: hb, imp, spk: sk, spkOv: so, spkNames: sn });
+    if (first) { const all = (await hAll()).sort((x, y) => y.ts - x.ts); for (const r of all.slice(10)) await hDel(r.id); }
     histRender();
   } catch (e) { console.warn("Historija nije sačuvana", e); }
 }
@@ -1352,7 +1673,7 @@ async function histOpen(id) {
     document.body.classList.toggle("noaudio", !hasAudio);
     fileName = r.name; words = r.words; dur = r.dur || 1; $("seek").max = dur; fileRules = r.rules || ""; selWord = "";
     audio = null; curFile = null; peaks = null; dirty = true; curHist = id; curHasBlob = !!blob;
-    edited = !!r.edited; undoSt = []; redoSt = []; namesOK = !r.imp; noAuto = !!r.imp;
+    edited = !!r.edited; undoSt = []; redoSt = []; namesOK = !r.imp; noAuto = !!r.imp; spkData = r.spk || null; spkOv = r.spkOv || {}; spkNames = r.spkNames || [];
     if (edited) segs = clone(r.segs); else build();
     $("dropTitle").textContent = r.name; $("dropSub").textContent = "Otvoreno iz historije · za novu transkripciju ubaci fajl"; $("go").disabled = true;
     refresh(); setMascot("ready", "Otvorena je stara transkripcija."); status("Otvorena je sačuvana transkripcija.");
@@ -1474,7 +1795,7 @@ function parseSub(text) {
 function loadImported(arr, name) {
   if (!arr.length) return status("U fajlu nema titlova.", true);
   const keepAudio = hasAudio && curFile;
-  segs = arr.map(s => [s[0], s[1], s[2]]); words = clone(segs); edited = true; noAuto = true; namesOK = false; fileRules = ""; selWord = ""; undoSt = []; redoSt = [];
+  spkData = null; spkOv = {}; spkNames = []; segs = arr.map(s => [s[0], s[1], s[2]]); words = clone(segs); edited = true; noAuto = true; namesOK = false; fileRules = ""; selWord = ""; undoSt = []; redoSt = [];
   if (!keepAudio) {
     fileName = name; hasAudio = false; curFile = null; peaks = null; dirty = true; audio = null;
     if (au.src) { try { URL.revokeObjectURL(au.src); } catch {} au.removeAttribute("src"); }
@@ -1525,6 +1846,139 @@ function setMascot(state, text) {
 function mascotProgress(p) { if (busy) { const t = `Radim… ${p}%`; if (t !== mLast) { $("mbub").textContent = t; mLast = t; } } }
 
 ["snd", "tick", "conf"].forEach(id => { $(id).checked = true; });
+// ================= više fajlova + ZIP =================
+const MEDIA = /\.(mp3|wav|m4a|mp4|mov|mkv|webm|ogg|flac|aac|opus|wma|avi|3gp)$/i;
+function takeFiles(list) {
+  const all = [...list]; if (!all.length || busy) return;
+  if (all.length === 1) { const f = all[0]; return /\.(srt|vtt)$/i.test(f.name) ? importFile(f) : pick(f); }
+  const fs = all.filter(f => /^(audio|video)\//.test(f.type) || MEDIA.test(f.name));
+  if (fs.length === 1) return pick(fs[0]);
+  if (!fs.length) { const sub = all.find(f => /\.(srt|vtt)$/i.test(f.name)); return sub ? importFile(sub) : status("Nijedan od tih fajlova nije audio ni video.", true); }
+  batch = { items: fs.map(f => ({ f, name: f.name.replace(/\.[^.]+$/, "") || "titlovi", st: "wait" })), run: false, cancel: false };
+  audio = null; words = null; $("result").hidden = true; $("dlMain").hidden = true; status("");
+  $("dropTitle").textContent = `${fs.length} fajlova u redu`; $("dropSub").textContent = "klikni „Transkribuj sve“ · ili ubaci drugi fajl";
+  $("go").disabled = false; setMascot("ready", `${fs.length} fajlova čeka. Klikni „Transkribuj sve“.`);
+  renderBatch();
+}
+function itemText(it, k) {
+  const sg = it.segs;
+  if (k === "vtt") return C.toVtt(sg);
+  if (k === "txt") return "\ufeff" + C.toTxt(sg);
+  if (k === "ass") return "\ufeff" + C.toAss(sg);
+  return "\ufeff" + C.toSrt(sg);
+}
+function saveBlob(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+const crcT = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = -1; for (let i = 0; i < u.length; i++) c = crcT[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ -1) >>> 0; };
+function makeZip(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const d = new Date(), tm = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1), dt = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const f of files) {
+    const nm = enc.encode(f.name), data = enc.encode(f.text), crc = crc32(data), sz = data.length;
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true); lh.setUint16(4, 20, true); lh.setUint16(6, 0x0800, true); lh.setUint16(10, tm, true); lh.setUint16(12, dt, true);
+    lh.setUint32(14, crc, true); lh.setUint32(18, sz, true); lh.setUint32(22, sz, true); lh.setUint16(26, nm.length, true);
+    parts.push(new Uint8Array(lh.buffer), nm, data);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true); ch.setUint16(4, 20, true); ch.setUint16(6, 20, true); ch.setUint16(8, 0x0800, true); ch.setUint16(12, tm, true); ch.setUint16(14, dt, true);
+    ch.setUint32(16, crc, true); ch.setUint32(20, sz, true); ch.setUint32(24, sz, true); ch.setUint16(28, nm.length, true); ch.setUint32(42, off, true);
+    cen.push(new Uint8Array(ch.buffer), nm);
+    off += 30 + nm.length + sz;
+  }
+  const cs = cen.reduce((a, c) => a + c.length, 0), end = new DataView(new ArrayBuffer(22));
+  end.setUint32(0, 0x06054b50, true); end.setUint16(8, files.length, true); end.setUint16(10, files.length, true); end.setUint32(12, cs, true); end.setUint32(16, off, true);
+  return new Blob([...parts, ...cen, new Uint8Array(end.buffer)], { type: "application/zip" });
+}
+function downloadZip() {
+  if (!batch) return;
+  const k = $("bfmt").value, used = new Set(), files = [];
+  for (const it of batch.items) {
+    if (it.st !== "done") continue;
+    let n = it.name.replace(/[\\/:*?"<>|]/g, "_"), u = n, i = 2; while (used.has(u.toLowerCase())) u = `${n} (${i++})`; used.add(u.toLowerCase());
+    files.push({ name: `${u}.${k}`, text: itemText(it, k) });
+  }
+  if (files.length) saveBlob(makeZip(files), "fara-titlovi.zip");
+}
+function renderBatch() {
+  const card = $("batchCard"); card.hidden = !batch; if (!batch) return;
+  const box = $("blist"); box.textContent = "";
+  const lab = { wait: "čeka", work: "radi…", done: "gotovo", err: "greška" };
+  batch.items.forEach((it, i) => {
+    const r = document.createElement("div"); r.className = "brow " + it.st;
+    const n = document.createElement("span"); n.className = "bn"; n.textContent = it.f.name; n.title = it.f.name;
+    const st = document.createElement("span"); st.className = "bs"; st.textContent = it.st === "done" ? `✓ ${it.n} titlova` : it.st === "err" ? `✕ ${it.msg || "greška"}` : lab[it.st];
+    r.append(n, st);
+    if (it.st === "done") {
+      const dl = document.createElement("button"); dl.type = "button"; dl.textContent = "Preuzmi"; dl.onclick = () => { const k = $("bfmt").value; saveBlob(new Blob([itemText(it, k)], { type: "text/plain;charset=utf-8" }), `${it.name}.${k}`); };
+      const op = document.createElement("button"); op.type = "button"; op.textContent = "Otvori";
+      op.onclick = async () => { try { if (!(await hAll()).some(x => x.id === it.hist)) return status("Ova transkripcija je već izbrisana iz historije (čuva se zadnjih 10). Preuzmi je dugmetom „Preuzmi“.", true); } catch {} histOpen(it.hist); };
+      r.append(dl, op);
+    }
+    box.appendChild(r);
+  });
+  const nd = batch.items.filter(i => i.st === "done").length, rest = batch.items.length - nd;
+  $("bsum").textContent = `${nd} od ${batch.items.length} gotovo`;
+  $("bzip").disabled = !nd; $("bstop").hidden = !batch.run; $("bclear").disabled = batch.run;
+  $("go").textContent = batch.run ? "Transkribujem…" : rest ? (nd ? `Nastavi (${rest})` : `Transkribuj sve (${rest})`) : "Transkribuj";
+}
+async function runBatch() {
+  const b = batch; if (!b || b.run || busy) return;
+  b.run = true; b.cancel = false; b.items.forEach(i => { if (i.st === "err") i.st = "wait"; }); renderBatch(); $("go").disabled = true;
+  for (const it of b.items) {
+    if (b.cancel) break;
+    if (it.st === "done") continue;
+    it.st = "work"; renderBatch(); mLast = ""; setMascot("work", "Radim na fajlu " + it.name);
+    await pick(it.f, true);
+    if (!audio) { it.st = "err"; it.msg = "ne mogu pročitati zvuk"; renderBatch(); continue; }
+    const res = await new Promise(r => { batchHook = r; $("go").onclick(); });
+    batchHook = null;
+    if (res.ok) { it.st = "done"; it.segs = clone(outSegs()); it.hist = curHist; it.n = segs.length; }
+    else { it.st = "err"; it.msg = res.msg; }
+    renderBatch();
+  }
+  b.run = false; busy = false; $("go").disabled = false; renderBatch();
+  const nd = b.items.filter(i => i.st === "done").length;
+  if (nd && !b.cancel) { setMascot("done", `Gotovo! ${nd} fajlova obrađeno 🎉`); playDone(); confetti(); notifyDone(); if ($("auto").checked) downloadZip(); status(`Gotovo: ${nd} od ${b.items.length} fajlova.`); }
+  else if (b.cancel) status("Zaustavljeno. Dugme „Nastavi“ obrađuje ostale fajlove.");
+}
+$("bzip").onclick = downloadZip;
+$("bstop").onclick = () => { if (batch) { batch.cancel = true; $("bstop").textContent = "Zaustavljam…"; } };
+$("bclear").onclick = () => { batch = null; renderBatch(); $("go").textContent = "Transkribuj"; $("go").disabled = !audio; $("dropTitle").textContent = "Prevuci MP3 / audio / video ovdje"; $("dropSub").textContent = "ili klikni da odabereš fajl"; };
+
+// ================= model: da li je već preuzet =================
+const MODEL_IDS = { tiny: "whisper-tiny", base: "whisper-base", small: "whisper-small", turbo: "whisper-large-v3-turbo" };
+async function markCached() {
+  try {
+    if (!window.caches) return;
+    const c = await caches.open("transformers-cache"), urls = (await c.keys()).map(r => r.url);
+    document.querySelectorAll("#modelChips .mc").forEach(b => {
+      const id = MODEL_IDS[b.dataset.v];
+      const has = urls.some(u => u.includes("/onnx-community/" + id) && u.includes(".onnx"));
+      let t = b.querySelector(".cch"); if (!t) { t = document.createElement("span"); t.className = "cch"; t.textContent = "● već preuzet, radi bez skidanja"; b.appendChild(t); }
+      b.classList.toggle("cached", has);
+    });
+  } catch {}
+}
+markCached();
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
+
+// savjet za naše jezike
+function langHint() {
+  const l = $("lang").value, m = $("model").value, h = $("mhint");
+  const ours = ["bosnian", "serbian", "croatian"].includes(l);
+  const weak = m === "tiny" || m === "base";
+  h.hidden = !(ours && weak);
+  h.textContent = ours && weak ? "Za bosanski, srpski i hrvatski modeli tiny i base često griješe. Za bolji rezultat izaberi small." : "";
+}
+["lang", "model"].forEach(id => $(id).addEventListener("input", langHint)); langHint();
+
+$("spkBtn").onclick = () => {
+  if (!spkData) return;
+  const cur = Array.from({ length: spkData.k }, (_, l) => spkName(l)).join(", ");
+  const v = prompt("Imena govornika, odvojena zarezom (redom: prvi koji govori, drugi…):", cur);
+  if (v == null) return;
+  spkNames = v.split(",").map(x => x.trim()); refresh(); histDebounce();
+};
 // --- Fara reaguje ---
 function mBubble(t) { const b = $("mbub"); b.textContent = t; mLast = t; b.style.animation = "none"; void b.offsetWidth; b.style.animation = ""; }
 function mReact(st, text, ms) {
