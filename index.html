@@ -7,7 +7,7 @@
 <style>
   :root{--h:#ffb3b3;--bg:#000;--card:rgba(12,12,12,.62);--card2:#171717;--input:#000;--fg:#fff;--muted:#9b9b9b;--border:#2c2c2c;--accent:#ff6b6b;--accent2:#ff8a8a;--bad:#ff8a8a;--good:#ff6b6b;--on:#1a0000;--bar:#fff;--dlg:#111;--ring:#000;color-scheme:dark}
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg) fixed;color:var(--fg);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
+  body{margin:0;background:transparent;color:var(--fg);font:15px/1.5 system-ui,"Segoe UI",sans-serif}
   main{max-width:980px;margin:0 auto;padding:24px 16px 60px}
   header{display:flex;align-items:center;gap:14px;margin-bottom:20px;flex-wrap:wrap;row-gap:10px}
   .logo{width:44px;height:44px;border-radius:12px;background:var(--accent);display:grid;place-items:center}
@@ -45,23 +45,60 @@
   .ttl{position:relative;display:inline-block}
   .hat{position:absolute;width:54px;height:44px;left:-12px;top:-33px;transform:rotate(-12deg);filter:drop-shadow(0 2px 3px #000)}
   header{padding-top:34px}
-.wm{position:fixed;inset:-30%;z-index:0;pointer-events:none;overflow:hidden;transform:rotate(-14deg);display:flex;flex-direction:column;justify-content:center;gap:.2em;font:900 76px/1 Montserrat,"Arial Black","Segoe UI Black",Impact,sans-serif;letter-spacing:.06em;color:var(--accent);opacity:.07;user-select:none}
+.wm{position:fixed;inset:-30%;z-index:0;pointer-events:none;overflow:hidden;transform:rotate(-14deg) translateZ(0);will-change:transform;contain:strict;display:flex;flex-direction:column;justify-content:center;gap:.2em;font:900 76px/1 Montserrat,"Arial Black","Segoe UI Black",Impact,sans-serif;letter-spacing:.06em;color:var(--accent);opacity:.07;user-select:none}
   .wm div{white-space:nowrap}.wm div:nth-child(even){margin-left:-.9em}
   body[data-mode=light] .wm{opacity:.085}
   @media(max-width:700px){.wm{font-size:54px}}
-  #cpick{width:26px;height:26px;padding:0;border:2px solid var(--border);border-radius:50%;background:none;cursor:pointer;align-self:center;margin:0 2px;overflow:hidden}
-  #cpick::-webkit-color-swatch-wrapper{padding:0}#cpick::-webkit-color-swatch{border:0;border-radius:50%}#cpick::-moz-color-swatch{border:0;border-radius:50%}
   .pup{transition:transform .12s ease-out}
+  html{background:#000}
+  body::before{content:"";position:fixed;inset:0;z-index:-1;background:var(--bg);pointer-events:none;transform:translateZ(0)}
+  header{position:relative;z-index:50}
+  .opt[hidden]{display:none}
+  .tpick{position:relative}
+  .tbtn{display:flex;align-items:center;gap:10px;padding:6px 12px 6px 7px;border-radius:14px;background:var(--card);border:1px solid var(--border);color:var(--fg)}
+  .tbtn .tsw{width:30px;height:30px;border-radius:10px;flex:none;background:var(--pbg,var(--card2));position:relative;box-shadow:inset 0 0 0 1px #ffffff22}
+  .tbtn .tsw::after{content:"";position:absolute;right:4px;bottom:4px;width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent)}
+  .tbtn .tl{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;text-align:left}
+  .tbtn small{font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .tbtn b{font-size:14px}
+  .tbtn>svg{width:16px;height:16px;fill:none;stroke:var(--muted);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;transition:transform .25s}
+  .tbtn[aria-expanded=true]>svg{transform:rotate(180deg)}
+  .tpanel{position:absolute;right:0;top:calc(100% + 10px);width:min(392px,calc(100vw - 32px));padding:14px;border-radius:18px;background:color-mix(in srgb,var(--dlg,var(--card2)) 88%,transparent);backdrop-filter:blur(18px) saturate(1.3);border:1px solid var(--border);box-shadow:0 24px 60px #0007,0 0 0 1px #ffffff0a inset;transform-origin:top right;animation:tpop .28s cubic-bezier(.2,.9,.25,1.1)}
+  .tpanel[hidden]{display:none}
+  @keyframes tpop{from{opacity:0;transform:translateY(-8px) scale(.94)}to{opacity:1;transform:none}}
+  .tph{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 2px 10px}
+  .themes{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .tcard{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:6px 6px 8px;border-radius:13px;background:transparent;border:1px solid transparent;color:var(--muted);font-size:12.5px;text-align:center;animation:tcin .4s both;animation-delay:calc(var(--k,0)*.035s)}
+  @keyframes tcin{from{opacity:0;transform:translateY(8px) scale(.92)}to{opacity:1;transform:none}}
+  .tcard b{font-weight:600}
+  .tcard .mini{position:relative;display:block;height:54px;border-radius:9px;background:var(--pbg,#222);overflow:hidden;box-shadow:inset 0 0 0 1px #ffffff1c,0 4px 10px #0004;transition:transform .25s}
+  .tcard .mini i{position:absolute;display:block;border-radius:4px}
+  .tcard .m1{left:7px;top:8px;width:46%;height:6px;background:var(--pfg,#fff);opacity:.85}
+  .tcard .m2{left:7px;top:20px;right:7px;bottom:7px;background:var(--pc2,#fff2);border-radius:6px}
+  .tcard .m3{right:11px;bottom:11px;width:26px;height:9px;border-radius:5px;background:var(--pac,#f66);box-shadow:0 0 10px var(--pac,#f66)}
+  .tcard:hover{color:var(--fg);box-shadow:none;translate:0 0;transform:none;background:color-mix(in srgb,var(--fg) 6%,transparent)}
+  .tcard:hover .mini{transform:translateY(-2px) scale(1.04)}
+  .tcard.on{color:var(--fg);background:color-mix(in srgb,var(--accent) 14%,transparent);border-color:color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--accent) 30%,transparent)}
+  .tcard.on b::after{content:" ✓";color:var(--accent)}
+  .tc-wrap{position:relative;display:flex}.tc-wrap .tcard{flex:1}
+  #cpick{position:absolute;right:11px;top:11px;width:24px;height:24px;padding:0;border:2px solid #fff;border-radius:50%;background:none;cursor:pointer;overflow:hidden;box-shadow:0 2px 8px #0006}
+  #cpick::-webkit-color-swatch-wrapper{padding:0}#cpick::-webkit-color-swatch{border:0;border-radius:50%}#cpick::-moz-color-swatch{border:0;border-radius:50%}
+  .tpf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
+  .tpf label{margin:0;font-size:12.5px}.tpf select{width:auto;padding:6px 10px;font-size:13px;border-radius:9px}
+  .modeBtn{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:14px;background:var(--card2)}
+  .modeBtn svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  @property --tr{syntax:"<length>";inherits:false;initial-value:0px}
   ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
-  ::view-transition-new(root){z-index:2}
+  ::view-transition-old(root){z-index:1}
+  ::view-transition-new(root){z-index:2;-webkit-mask-image:radial-gradient(circle at var(--tx,50%) var(--ty,0),#000 calc(var(--tr) - 170px),transparent var(--tr));mask-image:radial-gradient(circle at var(--tx,50%) var(--ty,0),#000 calc(var(--tr) - 170px),transparent var(--tr))}
   @keyframes rise{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
-  header,.card{animation:rise .65s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*.13s)}
+  header,.card{animation:rise .65s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*.13s)}
   #go{transition:translate .18s ease-out,transform .15s,box-shadow .15s}
   .fx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-  .fx .p{position:absolute;top:-40px;animation:fall linear infinite,sway ease-in-out infinite alternate}
+  .fx .p{position:absolute;top:-40px;will-change:transform,translate;animation:fall linear infinite,sway ease-in-out infinite alternate}
   @keyframes fall{to{translate:0 112vh}}
   @keyframes sway{from{transform:translateX(-18px) rotate(-30deg)}to{transform:translateX(26px) rotate(40deg)}}
-  .fx .sn{color:var(--snow);font-weight:400;text-shadow:0 0 4px var(--snow);opacity:.9}
+  .fx .sn{color:var(--snow);font-weight:400;opacity:.9}
   .fx .petal{border-radius:70% 0 70% 0;background:linear-gradient(135deg,#ffd1dc,#ff8fb0);opacity:.85}
   .fx .leaf svg{width:100%;height:100%;display:block}
   .fx .rays{position:absolute;top:-45vmax;right:-45vmax;width:90vmax;height:90vmax;border-radius:50%;background:repeating-conic-gradient(from 0deg,var(--ray) 0 7deg,transparent 7deg 18deg);-webkit-mask:radial-gradient(circle,#000 5%,transparent 68%);mask:radial-gradient(circle,#000 5%,transparent 68%);animation:spin 160s linear infinite}
@@ -75,10 +112,10 @@
 
   .lights{position:fixed;top:0;left:0;right:0;height:30px;z-index:6;display:flex;justify-content:space-between;pointer-events:none;overflow:hidden;padding:0 6px}
   .lights::before{content:"";position:absolute;left:0;right:0;top:3px;height:2px;background:#3a3a3a}
-  .lights i{position:relative;width:11px;height:16px;margin-top:4px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:twinkle 1.6s ease-in-out infinite}
+  .lights i{position:relative;width:11px;height:16px;margin-top:4px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;animation:twinkle 1.6s ease-in-out infinite;box-shadow:0 0 9px 2px var(--g);will-change:opacity}
   .lights i:nth-child(even){margin-top:9px}
   .lights i.r{background:#ff4d4d;--g:#ff4d4d}.lights i.w{background:var(--bulb);--g:var(--bulb)}
-  @keyframes twinkle{0%,100%{opacity:1;box-shadow:0 0 10px 3px var(--g)}50%{opacity:.3;box-shadow:0 0 2px 0 var(--g)}}
+  @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
   body:not([data-theme=xmas]) .lights,body:not([data-theme=xmas]) .hat,body:not([data-theme=xmas]) .mhat{display:none}
   body[data-mode=light] .hat{filter:drop-shadow(0 0 1.5px rgba(0,0,0,.6)) drop-shadow(0 2px 3px rgba(0,0,0,.2))}
   body:not([data-theme=xmas]) header{padding-top:10px}
@@ -89,10 +126,6 @@
   body[data-theme=neon] .card{box-shadow:0 0 0 1px #3b2c68,0 0 30px #7a2cff22}
   body[data-theme=paper] .card{box-shadow:0 1px 2px #0001,0 8px 24px #4a3a1a12}
   body[data-theme=paper] .drop{background:var(--input)}
-  .themes{margin-left:auto;align-self:flex-start;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;background:var(--input);border:1px solid var(--border);border-radius:11px;padding:3px}
-  .themes button{border:0;background:transparent;padding:5px 9px;font-size:13px;border-radius:8px;color:var(--muted)}
-  .themes button.on{background:var(--accent);color:var(--on);font-weight:700}
-  .themes button:hover:not(.on){color:var(--fg)}
   .prog{margin-top:14px}
   .flakes{display:flex;gap:6px;align-items:center}
   .fl{position:relative;width:26px;height:26px;flex:none;color:var(--muted)}
@@ -216,13 +249,8 @@
   body[data-theme=sunset] h1,body[data-theme=ocean] h1,body[data-theme=forest] h1{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
   body[data-theme=sunset] .logo,body[data-theme=ocean] .logo,body[data-theme=forest] .logo{background:linear-gradient(135deg,var(--accent),var(--accent2))}
   body[data-theme=sunset] button.primary,body[data-theme=ocean] button.primary,body[data-theme=forest] button.primary{background:linear-gradient(135deg,var(--accent),var(--accent2));border-color:transparent}
-  body[data-theme=sunset] .card,body[data-theme=ocean] .card,body[data-theme=forest] .card{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
   /* --- zaglavlje desno --- */
-  .hdrR{margin-left:auto;align-self:flex-start;flex:0 1 auto;display:flex;flex-direction:column;align-items:flex-end;gap:8px;max-width:560px}
-  .hdrR .themes{margin:0}
-  .hdrB{display:flex;gap:8px;align-items:center}
-  .hdrB select{width:auto;padding:5px 10px;font-size:13px;border-radius:9px}
-  .hdrB label{margin:0;font-size:12px}
+  .hdrR{margin-left:auto;align-self:flex-start;display:flex;gap:10px;align-items:center;position:relative;z-index:40}
   .modeBtn{width:36px;height:34px;padding:0;display:grid;place-items:center;border-radius:10px}
   .modeBtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
   /* --- statistika --- */
@@ -268,6 +296,7 @@
   .bubble::after{content:"";position:absolute;right:-6px;bottom:10px;width:10px;height:10px;background:var(--card2);border-right:1px solid var(--border);border-top:1px solid var(--border);transform:rotate(45deg)}
   @media(max-width:760px){.mascot{display:none}}
 </style>
+<link rel="icon" id="fav" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Crect width=%2764%27 height=%2764%27 rx=%2716%27 fill=%27%23ff6b6b%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
 </head>
 <body>
@@ -279,14 +308,15 @@
     <div class="logo" id="logo"><div><i style="width:22px"></i><i style="width:15px"></i><i style="width:19px"></i></div></div>
     <div><h1><span class="ttl"><svg class="hat" viewBox="0 0 64 52" aria-hidden="true"><path d="M8 40 C10 18 26 6 46 8 C40 14 38 24 44 40 Z" fill="#ff6b6b" stroke="#ffd0d0" stroke-width="2" stroke-linejoin="round"/><path d="M20 34 C24 22 30 16 38 13" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><rect x="4" y="36" width="46" height="11" rx="5.5" fill="#fff"/><circle cx="48" cy="9" r="7" fill="#fff"/></svg>Fara Transcribe</span></h1><p>Audio ili video u titlove (SRT)</p></div>
     <div class="hdrR">
-      <div class="themes" id="themes" role="group" aria-label="Dizajn">
-        <button data-t="auto" title="Božićna u decembru, ostatak godine crno-bijela">Auto</button><button data-t="xmas">🎄 Božićna</button><button data-t="plain">Crno-bijela</button><button data-t="neon">Neon</button><button data-t="paper">Papir</button><button data-t="sunset">Zalazak</button><button data-t="forest">Šuma</button><button data-t="ocean">Okean</button><button data-t="custom">Svoja</button><input type="color" id="cpick" value="#ff9f1c" title="Izaberi svoju boju" aria-label="Svoja boja">
+      <div class="tpick">
+        <button type="button" class="tbtn" id="tbtn" aria-haspopup="true" aria-expanded="false"><span class="tsw" id="tsw"></span><span class="tl"><small>Izgled</small><b id="tname">Auto</b></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="tpanel" id="tpanel" hidden>
+          <div class="tph">Izaberi izgled</div>
+          <div class="themes" id="themes" role="group" aria-label="Dizajn"><button type="button" class="tcard" data-t="auto" title="Božićna u decembru, ostatak godine crno-bijela"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Auto</b></button><button type="button" class="tcard" data-t="xmas"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>🎄 Božićna</b></button><button type="button" class="tcard" data-t="plain"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Crno-bijela</b></button><button type="button" class="tcard" data-t="neon"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Neon</b></button><button type="button" class="tcard" data-t="paper"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Papir</b></button><button type="button" class="tcard" data-t="sunset"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Zalazak</b></button><button type="button" class="tcard" data-t="forest"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Šuma</b></button><button type="button" class="tcard" data-t="ocean"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Okean</b></button><div class="tc-wrap"><button type="button" class="tcard" data-t="custom"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Svoja</b></button><input type="color" id="cpick" value="#ff9f1c" title="Izaberi svoju boju" aria-label="Svoja boja"></div></div>
+          <div class="tpf"><label for="fxsel">Efekt pozadine</label><select id="fxsel"><option value="auto">Auto (godišnje doba)</option><option value="snow">❄ Snijeg</option><option value="petals">🌸 Latice</option><option value="sun">☀ Sunčeve zrake</option><option value="leaves">🍂 Lišće</option><option value="none">Bez efekta</option></select></div>
+        </div>
       </div>
-      <div class="hdrB">
-        <label for="fxsel">Efekt pozadine</label>
-        <select id="fxsel"><option value="auto">Auto (godišnje doba)</option><option value="snow">❄ Snijeg</option><option value="petals">🌸 Latice</option><option value="sun">☀ Sunčeve zrake</option><option value="leaves">🍂 Lišće</option><option value="none">Bez efekta</option></select>
-        <button class="modeBtn" id="mode" title="Tamni / svijetli način"></button>
-      </div>
+      <button class="modeBtn" id="mode" title="Tamni / svijetli način"></button>
     </div>
   </header>
 
@@ -325,10 +355,10 @@
       <label class="opt"><input type="checkbox" id="punct"><span class="ic">…</span><span class="ot"><b>Bez interpunkcije</b><i>bez tačaka, zareza i upitnika u titlovima</i></span><span class="sw"></span></label>
       <label class="opt"><input type="checkbox" id="upper"><span class="ic">Aa</span><span class="ot"><b>VELIKA SLOVA</b><i>titlovi u stilu TikToka</i></span><span class="sw"></span></label>
       <label class="opt"><input type="checkbox" id="auto" checked><span class="ic">↓</span><span class="ot"><b>Automatsko preuzimanje</b><i>SRT se sam spusti čim obrada završi</i></span><span class="sw"></span></label>
-      <label class="opt"><input type="checkbox" id="snd" checked><span class="ic">♪</span><span class="ot"><b>Zvuk na kraju</b><i>zvončić ili zvuk teme kad je gotovo</i></span><span class="sw"></span></label>
-      <label class="opt"><input type="checkbox" id="tick" checked><span class="ic">•</span><span class="ot"><b>Zvuk klika</b><i>tihi „tik“ kad uključiš ili isključiš opciju</i></span><span class="sw"></span></label>
+      <label class="opt" hidden><input type="checkbox" id="snd" checked><span class="ic">♪</span><span class="ot"><b>Zvuk na kraju</b><i>zvončić ili zvuk teme kad je gotovo</i></span><span class="sw"></span></label>
+      <label class="opt" hidden><input type="checkbox" id="tick" checked><span class="ic">•</span><span class="ot"><b>Zvuk klika</b><i>tihi „tik“ kad uključiš ili isključiš opciju</i></span><span class="sw"></span></label>
       <label class="opt"><input type="checkbox" id="notif" checked><span class="ic">!</span><span class="ot"><b>Obavijest kad završi</b><i>poruka u browseru ako si na drugom tabu</i></span><span class="sw"></span></label>
-      <label class="opt"><input type="checkbox" id="conf" checked><span class="ic">✦</span><span class="ot"><b>Konfeti</b><i>malo slavlja kad titlovi budu gotovi</i></span><span class="sw"></span></label>
+      <label class="opt" hidden><input type="checkbox" id="conf" checked><span class="ic">✦</span><span class="ot"><b>Konfeti</b><i>malo slavlja kad titlovi budu gotovi</i></span><span class="sw"></span></label>
     </div>
     <details>
       <summary>Napredno: riječi na kojima titl ne smije završiti i rječnik ispravki</summary>
@@ -747,7 +777,7 @@ $("model").querySelector('[value=turbo]').disabled = true;
 $("devhint").textContent = "Provjeravam grafičku karticu…";
 (async () => {
   try { hasGpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch { hasGpu = false; }
-  $("devhint").textContent = hasGpu ? "WebGPU je dostupan (brže)." : "Radi na procesoru!";
+  $("devhint").textContent = hasGpu ? "WebGPU je dostupan (brže)." : "Radi na procesoru (sporije, ali radi).";
   $("model").querySelector('[value=turbo]').disabled = !hasGpu;
   if (!hasGpu && $("model").value === "turbo") $("model").value = "small";
   syncSegs();
@@ -1058,26 +1088,51 @@ function setTheme(choice) {
   for (const k in p) s.setProperty("--" + k, p[k]);
   s.colorScheme = modeChoice;
   document.body.dataset.theme = name; document.body.dataset.choice = choice; document.body.dataset.mode = modeChoice;
-  document.querySelectorAll("#themes button").forEach(b => b.classList.toggle("on", b.dataset.t === choice));
+  
   $("mode").innerHTML = modeChoice === "dark" ? SUN : MOON; $("mode").title = modeChoice === "dark" ? "Prebaci na svijetli način" : "Prebaci na tamni način";
   try { localStorage.setItem("faraTheme2", choice); localStorage.setItem("faraMode", modeChoice); } catch {}
   { const cl = lumOf(p.accent.startsWith("#") && p.accent.length === 7 ? p.accent : "#ff6b6b") > .75 ? "#111" : p.accent; s.setProperty("--captxt", cl); }
   try { $("cpick").value = customColor; } catch {}
+  try { updateTPick(choice, name); } catch {}
+  try { const on = p.on.startsWith("#") && p.on.length === 7 ? p.on : "#000", ac = p.accent.startsWith("#") && p.accent.length === 7 ? p.accent : "#ff6b6b";
+    $("fav").href = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="${ac}"/><rect x="14" y="17" width="36" height="7" rx="3.5" fill="${on}"/><rect x="14" y="29" width="24" height="7" rx="3.5" fill="${on}"/><rect x="14" y="41" width="31" height="7" rx="3.5" fill="${on}"/></svg>`); } catch {}
   wcol = p.accent; dirty = true;
   if (typeof applyFx === "function") applyFx();
 }
 try { modeChoice = localStorage.getItem("faraMode") === "light" ? "light" : "dark"; } catch {}
 let savedTheme = "auto"; try { savedTheme = localStorage.getItem("faraTheme2") || "auto"; } catch {}
 setTheme(savedTheme);
+function updateTPick(choice, name) {
+  const gp = (n, m) => { const q = PAL[n][m]; return q; };
+  document.querySelectorAll("#themes .tcard").forEach((c, i) => {
+    c.style.setProperty("--k", i);
+    const t = c.dataset.t, n = t === "auto" ? (new Date().getMonth() === 11 ? "xmas" : "plain") : t, q = PAL[n][modeChoice];
+    c.style.setProperty("--pbg", t === "auto" ? `linear-gradient(115deg,${PAL.xmas[modeChoice].bg.startsWith("#") ? PAL.xmas[modeChoice].bg : "#000"} 0 50%,${PAL.plain[modeChoice].bg.startsWith("#") ? PAL.plain[modeChoice].bg : "#111"} 50%)` : q.bg);
+    c.style.setProperty("--pc2", q.card2); c.style.setProperty("--pac", q.accent); c.style.setProperty("--pfg", q.fg);
+    c.classList.toggle("on", t === choice);
+  });
+  const q = PAL[name][modeChoice], cur = document.querySelector(`#themes .tcard[data-t="${choice}"] b`);
+  $("tsw").style.setProperty("--pbg", q.bg); $("tname").textContent = cur ? cur.textContent.replace(/^🎄\s*/, "") : choice;
+}
 function themeSwitch(fn, ev) {
   const x = ev && ev.clientX != null ? ev.clientX : innerWidth / 2, y = ev && ev.clientY != null ? ev.clientY : 60;
-  if (!document.startViewTransition) { fn(); return; }
-  const vt = document.startViewTransition(fn), r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  vt.ready.then(() => document.documentElement.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 750, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)" })).catch(() => {});
+  if (!document.startViewTransition || !(window.CSS && CSS.supports("mask-image", "radial-gradient(circle,#000,transparent)"))) { fn(); return; }
+  const R = document.documentElement; R.style.setProperty("--tx", x + "px"); R.style.setProperty("--ty", y + "px");
+  const vt = document.startViewTransition(fn), r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 190, dur = 1250, ease = "cubic-bezier(.65,0,.25,1)";
+  vt.ready.then(() => {
+    R.animate({ "--tr": ["0px", r + "px"] }, { duration: dur, easing: ease, pseudoElement: "::view-transition-new(root)", fill: "forwards" });
+    R.animate({ transform: ["scale(1)", "scale(1.035)"], filter: ["blur(0px) brightness(1)", "blur(7px) brightness(.85)"] }, { duration: dur, easing: ease, pseudoElement: "::view-transition-old(root)", fill: "forwards" });
+    R.animate({ transform: ["scale(.985)", "scale(1)"] }, { duration: dur, easing: "cubic-bezier(.2,.8,.2,1)", pseudoElement: "::view-transition-new(root)" });
+  }).catch(() => {});
+  vt.finished.finally(() => { R.style.removeProperty("--tx"); R.style.removeProperty("--ty"); });
 }
-document.querySelectorAll("#themes button").forEach(b => b.onclick = e => { themeSwitch(() => setTheme(b.dataset.t), e); if (typeof mReact === "function") mReact("done", "Lijepa tema! 🎨", 2200); });
+document.querySelectorAll("#themes .tcard").forEach(b => b.onclick = e => { themeSwitch(() => setTheme(b.dataset.t), e); if (typeof mReact === "function") mReact("done", "Lijepa tema! 🎨", 2200); });
 $("cpick").addEventListener("input", () => { customColor = $("cpick").value; try { localStorage.setItem("faraColor", customColor); } catch {} setTheme("custom"); });
 $("cpick").addEventListener("click", () => { if (themeChoice !== "custom") setTheme("custom"); });
+{ const tb = $("tbtn"), tp = $("tpanel"), tog = v => { tp.hidden = !v; tb.setAttribute("aria-expanded", v); if (v) updateTPick(themeChoice, document.body.dataset.theme); };
+  tb.onclick = e => { e.stopPropagation(); tog(tp.hidden); tickSound(); };
+  document.addEventListener("click", e => { if (!tp.hidden && !e.target.closest(".tpick")) tog(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !tp.hidden) tog(false); }); }
 $("mode").onclick = e => { modeChoice = modeChoice === "dark" ? "light" : "dark"; themeSwitch(() => setTheme(themeChoice), e); tickSound(); if (typeof mReact === "function") mReact("done", modeChoice === "dark" ? "Noćni način 🌙" : "Svijetli način ☀️", 2200); };
 
 // --- efekti pozadine po godišnjem dobu ---
@@ -1091,11 +1146,11 @@ function applyFx() {
     e.style.width = e.style.height = size + "px"; e.style.animationDuration = R(9, 20) + "s," + R(2.5, 5) + "s";
     e.style.animationDelay = -R(0, 20) + "s," + -R(0, 5) + "s"; if (inner) e.innerHTML = inner; box.appendChild(e); return e;
   };
-  if (k === "snow") for (let i = 0; i < 70; i++) { const e = mk("sn", 0); e.style.width = e.style.height = "auto"; e.style.fontStyle = "normal"; e.style.fontSize = R(6, 15) + "px"; e.textContent = i % 4 ? "•" : "❄"; }
-  else if (k === "petals") for (let i = 0; i < 38; i++) { const e = mk("petal", 0); e.style.width = R(9, 15) + "px"; e.style.height = R(7, 11) + "px"; }
+  if (k === "snow") for (let i = 0; i < 45; i++) { const e = mk("sn", 0); e.style.width = e.style.height = "auto"; e.style.fontStyle = "normal"; e.style.fontSize = R(6, 15) + "px"; e.textContent = i % 4 ? "•" : "❄"; }
+  else if (k === "petals") for (let i = 0; i < 26; i++) { const e = mk("petal", 0); e.style.width = R(9, 15) + "px"; e.style.height = R(7, 11) + "px"; }
   else if (k === "leaves") {
     const cols = ["#e8590c", "#f08c00", "#c92a2a", "#a8571d", "#d9a441"];
-    for (let i = 0; i < 30; i++) mk("leaf", R(14, 26), `<svg viewBox="0 0 24 24"><path d="M12 2C6 6 3 11 5 17c2 3 5 5 7 5s5-2 7-5c2-6-1-11-7-15z" fill="${cols[i % cols.length]}"/><path d="M12 6v15" stroke="rgba(0,0,0,.28)" stroke-width="1.2" fill="none"/></svg>`);
+    for (let i = 0; i < 20; i++) mk("leaf", R(14, 26), `<svg viewBox="0 0 24 24"><path d="M12 2C6 6 3 11 5 17c2 3 5 5 7 5s5-2 7-5c2-6-1-11-7-15z" fill="${cols[i % cols.length]}"/><path d="M12 6v15" stroke="rgba(0,0,0,.28)" stroke-width="1.2" fill="none"/></svg>`);
   } else if (k === "sun") { box.innerHTML = '<div class="rays"></div><div class="glow"></div>'; }
   try { localStorage.setItem("faraFx", sel); } catch {}
 }
@@ -1172,9 +1227,13 @@ const wc = $("wave"), wx = wc.getContext("2d");
 function sizeWave() { const r = $("drop").getBoundingClientRect(), d = devicePixelRatio || 1; wc.width = Math.max(1, r.width * d); wc.height = Math.max(1, r.height * d); dirty = true; }
 new ResizeObserver(sizeWave).observe($("drop")); sizeWave();
 let phase = 0;
+let waveVis = true, wf = 0;
+try { new IntersectionObserver(en => { waveVis = en[0].isIntersecting; }).observe($("drop")); } catch {}
 function drawWave() {
   requestAnimationFrame(drawWave);
+  if (!waveVis || document.hidden) return;
   if (peaks && !dirty && !busy) return;
+  if (!peaks && !dirty && !busy && (++wf & 1)) return;
   const W = wc.width, H = wc.height, d = devicePixelRatio || 1;
   wx.clearRect(0, 0, W, H); wx.fillStyle = wx.strokeStyle = wcol;
   if (peaks) {
@@ -1389,7 +1448,7 @@ function tickSound() {
   tone(2300, t, 0.035, "square", 0.012); tone(1300, t, 0.05, "sine", 0.03);
 }
 document.addEventListener("change", e => { if (e.target.matches && e.target.matches(".opt input") && (e.target.id !== "tick" || e.target.checked)) tickSound(); });
-document.querySelectorAll("#themes button").forEach(b => b.addEventListener("click", tickSound));
+document.querySelectorAll("#themes .tcard").forEach(b => b.addEventListener("click", tickSound));
 document.addEventListener("visibilitychange", () => { if (!document.hidden && !busy) document.title = "Fara Transcribe"; });
 function notifyDone() {
   if (!$("notif").checked) return;
@@ -1465,6 +1524,7 @@ function setMascot(state, text) {
 }
 function mascotProgress(p) { if (busy) { const t = `Radim… ${p}%`; if (t !== mLast) { $("mbub").textContent = t; mLast = t; } } }
 
+["snd", "tick", "conf"].forEach(id => { $(id).checked = true; });
 // --- Fara reaguje ---
 function mBubble(t) { const b = $("mbub"); b.textContent = t; mLast = t; b.style.animation = "none"; void b.offsetWidth; b.style.animation = ""; }
 function mReact(st, text, ms) {
