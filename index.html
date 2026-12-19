@@ -103,6 +103,7 @@
   .tc-wrap{position:relative;display:flex}.tc-wrap .tcard{flex:1}
   #cpick{position:absolute;right:11px;top:11px;width:24px;height:24px;padding:0;border:2px solid #fff;border-radius:50%;background:none;cursor:pointer;overflow:hidden;box-shadow:0 2px 8px #0006}
   #cpick::-webkit-color-swatch-wrapper{padding:0}#cpick::-webkit-color-swatch{border:0;border-radius:50%}#cpick::-moz-color-swatch{border:0;border-radius:50%}
+  .tpf[hidden]{display:none}
   .tpf{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--border)}
   .tpf label{margin:0;font-size:12.5px}.tpf select{width:auto;padding:6px 10px;font-size:13px;border-radius:9px}
   .modeBtn{width:46px;height:46px;padding:0;display:grid;place-items:center;border-radius:14px;background:var(--card2)}
@@ -342,14 +343,14 @@
 <main>
   <header>
     <div class="logo" id="logo"><div><i style="width:22px"></i><i style="width:15px"></i><i style="width:19px"></i></div></div>
-    <div><h1><span class="ttl"><svg class="hat" viewBox="0 0 64 52" aria-hidden="true"><path d="M8 40 C10 18 26 6 46 8 C40 14 38 24 44 40 Z" fill="#ff6b6b" stroke="#ffd0d0" stroke-width="2" stroke-linejoin="round"/><path d="M20 34 C24 22 30 16 38 13" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><rect x="4" y="36" width="46" height="11" rx="5.5" fill="#fff"/><circle cx="48" cy="9" r="7" fill="#fff"/></svg>Fara Transcribe</span></h1><p>Audio ili video u titlove (SRT)</p></div>
+    <div><h1><span class="ttl"><svg class="hat" viewBox="0 0 64 52" aria-hidden="true"><path d="M8 40 C10 18 26 6 46 8 C40 14 38 24 44 40 Z" fill="#ff6b6b" stroke="#ffd0d0" stroke-width="2" stroke-linejoin="round"/><path d="M20 34 C24 22 30 16 38 13" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><rect x="4" y="36" width="46" height="11" rx="5.5" fill="#fff"/><circle cx="48" cy="9" r="7" fill="#fff"/></svg>Fara Transcribe</span></h1><p>Audio ili video u titlove</p></div>
     <div class="hdrR">
       <div class="tpick">
         <button type="button" class="tbtn" id="tbtn" aria-haspopup="true" aria-expanded="false"><span class="tsw" id="tsw"></span><span class="tl"><small>Izgled</small><b id="tname">Auto</b></span><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="tpanel" id="tpanel" hidden>
           <div class="tph">Izaberi izgled</div>
           <div class="themes" id="themes" role="group" aria-label="Dizajn"><button type="button" class="tcard" data-t="auto" title="Božićna u decembru, ostatak godine crno-bijela"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Auto</b></button><button type="button" class="tcard" data-t="xmas"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>🎄 Božićna</b></button><button type="button" class="tcard" data-t="plain"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Crno-bijela</b></button><button type="button" class="tcard" data-t="neon"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Neon</b></button><button type="button" class="tcard" data-t="paper"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Papir</b></button><button type="button" class="tcard" data-t="sunset"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Zalazak</b></button><button type="button" class="tcard" data-t="forest"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Šuma</b></button><button type="button" class="tcard" data-t="ocean"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Okean</b></button><div class="tc-wrap"><button type="button" class="tcard" data-t="custom"><span class="mini"><i class="m1"></i><i class="m2"></i><i class="m3"></i></span><b>Svoja</b></button><input type="color" id="cpick" value="#ff9f1c" title="Izaberi svoju boju" aria-label="Svoja boja"></div></div>
-          <div class="tpf"><label for="fxsel">Efekt pozadine</label><select id="fxsel"><option value="auto">Auto (godišnje doba)</option><option value="snow">❄ Snijeg</option><option value="petals">🌸 Latice</option><option value="sun">☀ Sunčeve zrake</option><option value="leaves">🍂 Lišće</option><option value="none">Bez efekta</option></select></div>
+          <div class="tpf" hidden><label for="fxsel">Efekt pozadine</label><select id="fxsel"><option value="auto">Auto (godišnje doba)</option><option value="snow">❄ Snijeg</option><option value="petals">🌸 Latice</option><option value="sun">☀ Sunčeve zrake</option><option value="leaves">🍂 Lišće</option><option value="none">Bez efekta</option></select></div>
         </div>
       </div>
       <button class="modeBtn" id="mode" title="Tamni / svijetli način"></button>
@@ -359,7 +360,7 @@
   <div class="card">
     <label class="drop" id="drop" for="file">
       <canvas id="wave"></canvas>
-      <b id="dropTitle">Prevuci MP3 / audio / video ovdje</b>
+      <b id="dropTitle">Prevuci MP3 / MP4 ovdje</b>
       <span id="dropSub">ili klikni da odabereš fajl</span>
     </label>
     <div class="tbar"><button type="button" id="impBtn" title="Učitaj postojeći SRT ili VTT da ga urediš">📄 Uvezi SRT/VTT</button><button type="button" id="mrgBtn" title="Spoji dva SRT-a u jedan">⛓ Spoji dva SRT-a</button></div>
@@ -688,7 +689,7 @@ function silhouette(X, lab, k) {
   }
   return tot / idx.length;
 }
-const SILMIN = 0.2;
+const SILMIN = 0.37;
 function diarize(audio, words, setting) {
   const SR = 16000, H = 512, NB = 24, HOP = 0.75, WINS = 1.5;
   if (!setting || setting === "0" || !words.length) return null;
@@ -729,21 +730,23 @@ function diarize(audio, words, setting) {
       }
     }
   }
-  // prozori od 1.5 s sa korakom 0.75 s
-  const nW = Math.ceil(dur / HOP), fW = Math.round(WINS * SR / H), fH = Math.round(HOP * SR / H);
-  const vecs = [], widx = [];
-  for (let m = 0; m < nW; m++) {
-    const a = m * fH, b = Math.min(F, a + fW), fr = [];
+  const MAXC = 3.5, GAP = 0.45;
+  const chunks = []; { let st = words[0][0], en0 = words[0][1];
+    for (let i = 1; i < words.length; i++) { const w = words[i]; if (w[0] - en0 >= GAP || w[1] - st > MAXC) { chunks.push([st, en0]); st = w[0]; } en0 = w[1]; }
+    chunks.push([st, en0]); }
+  const vecs = [], widx = [], spans = [];
+  chunks.forEach((c, ci) => {
+    const a = Math.floor(c[0] * SR / H), b = Math.min(F, Math.ceil(c[1] * SR / H)), fr = [];
     for (let f = a; f < b; f++) if (mask[f]) fr.push(f);
-    if (fr.length < 10) continue;
+    if (fr.length < 8) return;
     const es = fr.map(f => en[f]).sort((x, y) => x - y), med = es[Math.floor(es.length / 2)], loud = fr.filter(f => en[f] >= med);
-    if (loud.length < 5) continue;
+    if (loud.length < 4) return;
     const v = new Array(NB + 1).fill(0);
     for (const f of loud) for (let q = 0; q < NB; q++) v[q] += feat[f * NB + q] / loud.length;
     const ps = loud.map(f => f0[f]).filter(x => !Number.isNaN(x)).sort((x, y) => x - y);
     v[NB] = ps.length >= 3 ? ps[Math.floor(ps.length / 2)] : NaN;
-    vecs.push(v); widx.push(m);
-  }
+    vecs.push(v); widx.push(ci); spans.push(c);
+  });
   if (vecs.length < 6) return null;
   const pv = vecs.map(v => v[NB]).filter(x => !Number.isNaN(x)).sort((x, y) => x - y), pmed = pv.length ? pv[Math.floor(pv.length / 2)] : 0;
   vecs.forEach(v => { if (Number.isNaN(v[NB])) v[NB] = pmed; });
@@ -756,15 +759,11 @@ function diarize(audio, words, setting) {
     const f2 = kmeans(X, 2), sil = silhouette(X, f2.lab, 2), share = Math.min(...[0, 1].map(c => f2.lab.filter(x => x === c).length)) / X.length;
     silv = sil; if (sil >= SILMIN && share >= 0.12) { k = 2; fit = f2; }
   } else { k = Math.max(1, Math.min(6, parseInt(setting) || 2)); if (k > 1) fit = kmeans(X, k); }
-  if (k < 2 || !fit) return { hop: HOP, win: WINS, labels: new Array(nW).fill(0), k: 1, sil: silv };
-  const raw = new Array(nW).fill(-1); widx.forEach((m, i) => { raw[m] = fit.lab[i]; });
-  // glađenje: medijan susjeda, popuna rupa
-  let lab = raw.slice();
-  for (let m = 0; m < nW; m++) { if (raw[m] < 0) continue; const nb = [raw[m - 1], raw[m], raw[m + 1]].filter(x => x !== undefined && x >= 0), cnt = {}; nb.forEach(x => cnt[x] = (cnt[x] || 0) + 1); lab[m] = +Object.keys(cnt).sort((x, y) => cnt[y] - cnt[x])[0]; }
-  // redoslijed po prvom pojavljivanju
-  const order = []; lab.forEach(x => { if (x >= 0 && !order.includes(x)) order.push(x); });
-  lab = lab.map(x => x < 0 ? -1 : order.indexOf(x));
-  return { hop: HOP, win: WINS, labels: lab, k: order.length, sil: silv };
+  if (k < 2 || !fit) return { spans: spans.map(c => [c[0], c[1], 0]), k: 1, sil: silv };
+  let lab = fit.lab.slice();
+  const order = []; lab.forEach(x => { if (!order.includes(x)) order.push(x); });     // redoslijed po prvom pojavljivanju
+  lab = lab.map(x => order.indexOf(x));
+  return { spans: spans.map((c, i) => [Math.round(c[0] * 100) / 100, Math.round(c[1] * 100) / 100, lab[i]]), k: order.length, sil: silv };
 }
 
 self.onmessage = async ev => {
@@ -1174,12 +1173,19 @@ function spkOf(i) {
   if (!spkData || spkData.k < 2) return -1;
   const s = segs[i], key = Math.round(s[0] * 100);
   if (spkOv[key] != null) return spkOv[key];
-  const { hop, win, labels } = spkData, w = [];
+  const w = [];
+  if (spkData.spans) {
+    for (const c of spkData.spans) { const ov = Math.min(s[1], c[1]) - Math.max(s[0], c[0]); if (ov > 0) w[c[2]] = (w[c[2]] || 0) + ov; }
+    let best = -1, bv = 0; w.forEach((v, l) => { if (v > bv) { bv = v; best = l; } });
+    if (best >= 0) return best;
+    let bd = 1e9; for (const c of spkData.spans) { const d = c[0] > s[1] ? c[0] - s[1] : s[0] - c[1]; if (d < bd) { bd = d; best = c[2]; } }
+    return Math.max(0, best);
+  }
+  const { hop, win, labels } = spkData;      // stariji zapisi (prozori)
   const a = Math.max(0, Math.floor((s[0] - win) / hop)), b = Math.min(labels.length - 1, Math.floor(s[1] / hop));
   for (let m = a; m <= b; m++) { const l = labels[m]; if (l < 0) continue; const ov = Math.min(s[1], m * hop + win) - Math.max(s[0], m * hop); if (ov > 0) w[l] = (w[l] || 0) + ov; }
   let best = -1, bv = 0; w.forEach((v, l) => { if (v > bv) { bv = v; best = l; } });
-  if (best < 0) { for (let m = Math.min(labels.length - 1, Math.floor(s[0] / hop)); m >= 0; m--) if (labels[m] >= 0) return labels[m]; return 0; }
-  return best;
+  return best < 0 ? 0 : best;
 }
 let noAuto = false, fileRules = "", selWord = "", segs = [], edited = false, undoSt = [], redoSt = [], stopAt = null, raf = 0, activeIdx = -1;
 const clone = a => a.map(s => [s[0], s[1], s[2]]);
@@ -1226,7 +1232,7 @@ function refresh() {
     const who = spkOf(i);
     for (const [c, t] of [["n", i + 1], ["tm", ts(s[0]) + " → " + ts(s[1])], ...(who >= 0 ? [["sp", spkName(who)]] : []), ["tx", s[2]]]) {
       const d = document.createElement("span"); d.className = c;
-      if (c === "sp") { d.style.setProperty("--sc", SPC[who % SPC.length]); d.title = "Klikni da promijeniš govornika, dvoklik za ime"; d.dataset.who = who; }
+      if (c === "sp") { d.style.setProperty("--sc", SPC[who % SPC.length]); d.title = "Klik: promijeni govornika za ovaj i sljedeće titlove istog govornika · Shift+klik: samo ovaj titl"; d.dataset.who = who; }
       if (c === "tx") t.split(" ").forEach((w, k) => { if (k) d.appendChild(document.createTextNode(" ")); const x = document.createElement("span"); x.className = "w"; x.textContent = w; d.appendChild(x); });
       else d.textContent = t;
       r.appendChild(d);
@@ -1287,7 +1293,12 @@ function playSeg(i) {
 $("list").addEventListener("click", e => {
   const r = e.target.closest(".seg"); if (!r || e.target.closest("input")) return;
   const spE = e.target.closest(".sp");
-  if (spE && spkData) { const i = +r.dataset.i, cur = spkOf(i); spkOv[Math.round(segs[i][0] * 100)] = (cur + 1) % spkData.k; refresh(); histDebounce(); return; }
+  if (spE && spkData) {     // klik = cijeli niz uzastopnih titlova istog govornika; Shift+klik = samo ovaj titl
+    const i = +r.dataset.i, cur = spkOf(i), nxt = (cur + 1) % spkData.k, set = j => { spkOv[Math.round(segs[j][0] * 100)] = nxt; };
+    set(i);
+    if (!e.shiftKey) { for (let j = i + 1; j < segs.length && spkOf(j) === cur; j++) set(j); }
+    refresh(); histDebounce(); return;
+  }
   const w = e.target.closest(".w"); if (w) setSel(core(w.textContent));
   playSeg(+r.dataset.i);
 });
@@ -1458,7 +1469,7 @@ $("mode").onclick = e => { modeChoice = modeChoice === "dark" ? "light" : "dark"
 function applyFx() {
   const box = $("fx"); box.textContent = "";
   const sel = $("fxsel").value, th = document.body.dataset.theme;
-  const k = sel === "auto" ? (th === "plain" ? "none" : th === "xmas" ? "snow" : seasonFx()) : sel;
+  const k = th === "xmas" ? "snow" : "none";        // samo božićna tema ima snijeg; efekti godišnjih doba su uklonjeni
   const R = (a, b) => a + Math.random() * (b - a);
   const mk = (cls, size, inner) => {
     const e = document.createElement("i"); e.className = "p " + cls; e.style.left = R(0, 100) + "%";
