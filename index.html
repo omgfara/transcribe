@@ -747,7 +747,7 @@ $("model").querySelector('[value=turbo]').disabled = true;
 $("devhint").textContent = "Provjeravam grafičku karticu…";
 (async () => {
   try { hasGpu = !!(navigator.gpu && await navigator.gpu.requestAdapter()); } catch { hasGpu = false; }
-  $("devhint").textContent = hasGpu ? "WebGPU je dostupan (brže)." : "Radi na procesoru (sporije, ali radi).";
+  $("devhint").textContent = hasGpu ? "WebGPU je dostupan (brže)." : "Radi na procesoru!";
   $("model").querySelector('[value=turbo]').disabled = !hasGpu;
   if (!hasGpu && $("model").value === "turbo") $("model").value = "small";
   syncSegs();
